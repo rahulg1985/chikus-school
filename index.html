@@ -79,7 +79,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:0 16px 30px}
 .ctrlBtn:disabled{opacity:.45}
 .errBox{background:#fee2e2;border-radius:16px;padding:16px;font-size:17px;line-height:1.5;margin:12px 0;display:none}
 .photoPrev{max-width:100%;border-radius:16px;margin:10px 0;display:none}
-.spin{font-size:20px;font-weight:800;text-align:center;padding:22px 0}
+.spin{font-size:20px;font-weight:800;text-align:center;padding:22px 0}.spin small{display:block;font-size:14px;color:#5b6b82;margin-top:8px;font-weight:600}
 </style></head><body>
 <header><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></header>
 <div class="wrap" id="app"></div>
@@ -517,7 +517,8 @@ function answer(i){if(session.answered)return;session.answered=true;const q=sess
  document.getElementById("nextBtn").style.display="block"}
 function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractice();window.scrollTo(0,0)}
 /* ---------- AI TUTOR (Gemini, parent's own key, this device only) ---------- */
-const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
+const GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash"]; /* fast model first; max 2 attempts so wait stays bounded */
+const TUTOR_TIMEOUT_MS=20000,TUTOR_TOTAL_MS=45000;
 let tutor={grade:1,steps:[],i:0,title:"",photo:null,photoMime:"",busy:false,askDone:false,answeredAsk:false,rec:null,listening:false};
 function tutorKey(){try{return localStorage.getItem("chikus-gemini-key")||""}catch(e){return ""}}
 function openTutor(){view.screen="tutor";tutor.grade=view.grade;render()}
@@ -585,7 +586,7 @@ function tutorPrompt(q){
  "ONLY help with schoolwork and learning topics for young children (math, reading, science, social studies). "+
  "If the request is not schoolwork for a young child, or is unsafe or grown-up content, gently refuse in one step and suggest a school topic instead. "+
  "Use very simple words and short sentences. Never give just the final answer first: teach step by step, encourage the child to try. "+
- "Return ONLY JSON matching the schema: title, and 3 to 6 steps. Each step: say (1-2 short spoken sentences), board (1-3 drawing commands), and ask only on ONE middle step (a check question with exactly 3 choices, answerIndex, and a kind hint). "+
+ "Return ONLY JSON matching the schema: title, and 3 to 5 steps. Each step: say (1-2 short spoken sentences), board (1-3 drawing commands), and ask only on ONE middle step (a check question with exactly 3 choices, answerIndex, and a kind hint). "+
  "Drawing commands: {type:'text',text} a short board line; {type:'equation',text}; {type:'objects',emoji,count} counting picture objects (count 1-20); "+
  "{type:'circles',count} counting circles; {type:'tenframe',filled} filled 0-10; {type:'numberline',min,max,highlight:[numbers],from,to} with max-min<=20; "+
  "{type:'arrow',text} pointing note; {type:'highlight',text} highlighted key idea. Use visuals a lot for math. Keep every text under 60 characters.",
@@ -600,50 +601,95 @@ function tutorSchema(){const cmd={type:"OBJECT",properties:{
   ask:{type:"OBJECT",properties:{question:{type:"STRING"},choices:{type:"ARRAY",items:{type:"STRING"}},
    answerIndex:{type:"INTEGER"},hint:{type:"STRING"}},required:["question","choices","answerIndex","hint"]}},
   required:["say","board"]}}},required:["title","steps"]}}
-async function callGemini(key,q){
+function parseLessonText(text){
+ const clean=String(text||"").replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+ try{return JSON.parse(clean)}catch(e){}
+ const a=clean.indexOf("{"),b=clean.lastIndexOf("}");
+ if(a>=0&&b>a)return JSON.parse(clean.slice(a,b+1));
+ throw new Error("badjson");
+}
+async function fetchWithTimeout(url,opts,ms){
+ const ctl=("AbortController" in window)?new AbortController():null;
+ if(ctl){opts.signal=ctl.signal;tutor.abortCtl=ctl}
+ let timer=null;
+ const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}rej(new Error("timeout"))},ms)});
+ try{return await Promise.race([fetch(url,opts),timeout])}
+ finally{clearTimeout(timer);if(tutor.abortCtl===ctl)tutor.abortCtl=null}
+}
+async function callGemini(key,q,onStatus){
  const p=tutorPrompt(q);
  const parts=[{text:p.user}];
  if(tutor.photo)parts.push({inline_data:{mime_type:tutor.photoMime,data:tutor.photo}});
  const body={systemInstruction:{parts:[{text:p.system}]},
   contents:[{role:"user",parts}],
-  generationConfig:{temperature:0.4,maxOutputTokens:2048,responseMimeType:"application/json",responseSchema:tutorSchema()}};
- let lastErr=null;
- for(const model of GEMINI_MODELS){
+  generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:"application/json",responseSchema:tutorSchema()}};
+ const started=Date.now();let lastErr=null;
+ for(let i=0;i<GEMINI_MODELS.length;i++){
+  const model=GEMINI_MODELS[i];
+  const left=TUTOR_TOTAL_MS-(Date.now()-started);
+  if(left<=1000)break;
+  if(i>0&&onStatus)onStatus("trying");
   let r;
-  try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",
-   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}
-  catch(e){throw new Error("network")}
-  if(r.ok){const j=await r.json();
+  try{r=await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",
+   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)},
+   Math.min(TUTOR_TIMEOUT_MS,left))}
+  catch(e){
+   if(tutor.cancelled)throw new Error("cancelled");
+   lastErr=e.message==="timeout"?"timeout":"network";continue; /* try next model within total cap */
+  }
+  if(r.ok){
+   if(onStatus)onStatus("drawing");
+   let j;try{j=await r.json()}catch(e){lastErr="badjson";continue}
    const text=((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||"").join("");
-   if(!text)throw new Error("empty");
-   return JSON.parse(text)}
+   if(!text){lastErr="empty";continue}
+   try{return parseLessonText(text)}catch(e){lastErr="badjson";continue}
+  }
   lastErr=r.status;
   if(r.status===400||r.status===401||r.status===403)throw new Error("badkey");
-  /* 404 model gone / 429 quota / 5xx -> try next model */
+  /* 404 model gone / 429 quota / 5xx -> next model, still inside total cap */
  }
- throw new Error(lastErr===429?"quota":"unavailable");
+ throw new Error(lastErr===429?"quota":lastErr==="timeout"?"timeout":lastErr==="network"?"network":"unavailable");
 }
+function cancelTutor(){tutor.cancelled=true;try{tutor.abortCtl&&tutor.abortCtl.abort()}catch(e){}}
 async function askTutor(){
  const key=tutorKey();
  if(!key){tutorErr("A grown-up needs to save the free Gemini key above first, then tap Teach me again.");window.scrollTo(0,0);return}
  const q=document.getElementById("tutorQ").value.trim();
  if(!q&&!tutor.photo){tutorErr("Type a question, speak it, or add a homework photo first.");return}
- if(tutor.busy)return;tutor.busy=true;stopSpeak();
+ if(tutor.busy)return;tutor.busy=true;tutor.cancelled=false;stopSpeak();
  const stage=document.getElementById("tutorStage");
- stage.innerHTML=`<div class="spin">🤔 Thinking… drawing your lesson…</div>`;
+ const goBtn=document.getElementById("tutorGo");
+ if(goBtn){goBtn.disabled=true;goBtn.textContent="⏳ Thinking…"}
  document.getElementById("tutorErr").style.display="none";
+ const t0=Date.now();let phase="thinking";
+ const showStatus=()=>{
+  const secs=Math.round((Date.now()-t0)/1000);
+  const msg=phase==="drawing"?"✏️ Drawing your lesson…"
+   :phase==="trying"?"🔄 That was slow — trying again, faster…"
+   :secs>=8?"🤔 Still thinking… almost there…":"🤔 Thinking…";
+  stage.innerHTML=`<div class="spin">${msg}<small>${secs}s — usually under 20 seconds</small>`+
+   `<button class="ctrlBtn" style="margin-top:14px" onclick="cancelTutor()">✋ Stop</button></div>`;
+ };
+ showStatus();
+ const ticker=setInterval(showStatus,1000);
  try{
-  const lesson=normalizeLesson(await callGemini(key,q));
+  const lesson=normalizeLesson(await callGemini(key,q,st=>{phase=st;showStatus()}));
   tutor.title=lesson.title;tutor.steps=lesson.steps;tutor.i=0;tutor.askDone=false;tutor.answeredAsk=false;
   renderTutorStep(true);
  }catch(e){
-  stage.innerHTML="";
-  tutorErr(e.message==="badkey"?"That Gemini key did not work. A grown-up should check the key saved above (get one free at aistudio.google.com/apikey)."
-   :e.message==="quota"?"The free Gemini limit is used up for now. Please wait a bit and try again."
+  const msg=e.message==="badkey"?"That Gemini key did not work. A grown-up should check the key saved above (get one free at aistudio.google.com/apikey)."
+   :e.message==="quota"?"The free Gemini limit is used up for now. Please wait a minute and try again."
+   :e.message==="timeout"?"That took too long, so I stopped waiting. Tap Try again — it is usually faster the second time."
    :e.message==="network"?"No internet connection. Please check Wi-Fi and try again."
-   :"The AI tutor could not answer just now. Please try again in a moment.");
+   :e.message==="cancelled"?"Stopped. Tap Teach me whenever you are ready."
+   :"The AI tutor could not answer just now. Please try again in a moment.";
+  stage.innerHTML=`<div class="sayBox" style="text-align:center">${esc(msg)}<br>`+
+   `<button class="ctrlBtn main" style="margin-top:14px" onclick="askTutor()">🔄 Try again</button></div>`;
+ }finally{
+  clearInterval(ticker);
+  tutor.busy=false;tutor.cancelled=false;
+  if(goBtn){goBtn.disabled=false;goBtn.textContent="✨ Teach me!"}
  }
- tutor.busy=false;
 }
 function normalizeLesson(j){
  const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&s.say).slice(0,8).map(s=>({
@@ -682,7 +728,7 @@ function speak(text){
   const u=new SpeechSynthesisUtterance(text);u.rate=0.92;u.pitch=1.1;
   const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
   if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
-  speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.resume()}catch(e){} speechSynthesis.speak(u)}catch(e){} /* voice failure never blocks the lesson */
 }
 function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
 function renderTutorStep(announce){
