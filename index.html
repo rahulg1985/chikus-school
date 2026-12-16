@@ -139,6 +139,18 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 .bParts{text-align:left;margin-top:8px}
 .bParts div{margin:4px 0}
 .bParts b{color:#9d174d}
+.bFlow{margin-top:10px}
+.bNode{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid #e7ddc4;border-radius:16px;padding:10px 14px}
+.bNode .nEmoji{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:32px}
+.bNode .nNum{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#9d174d;color:#fff;font-family:-apple-system,sans-serif;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bNode b{color:#9d174d}
+.bNode .nNote{display:block;font-size:.88em;color:#44403c;line-height:1.3}
+.bArrow{text-align:center;font-size:26px;line-height:1.15;color:#d97706;font-weight:700}
+.bSay{margin:10px 0 18px;color:#292524}
+.bSay .w,.bTitle .w,.bExplain .w{border-radius:6px;padding:0 2px;transition:background .15s}
+.bSay .w.on,.bTitle .w.on,.bExplain .w.on{background:#fde047;box-shadow:0 0 0 2px #fde047}
+.bSay .w.done,.bExplain .w.done{background:rgba(253,224,71,.22)}
+.bSection{scroll-margin-top:80px}
 .bPhoto{max-width:100%;border-radius:16px;border:3px solid #e7ddc4;margin:12px 0}
 .bOpt{display:block;width:100%;text-align:left;background:transparent;border:0;cursor:pointer;font:inherit;color:inherit;padding:6px 14px;margin:4px 0;border-radius:999px;position:relative}
 .bOpt:active{transform:scale(.99)}
@@ -602,7 +614,7 @@ function answer(i){if(session.answered)return;session.answered=true;const q=sess
 function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractice();window.scrollTo(0,0)}
 /* ---------- AI TUTOR (Gemini, parent's own key, this device only) ---------- */
 const GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash"]; /* fast model first; max 2 attempts so wait stays bounded */
-const TUTOR_TIMEOUT_MS=35000,TUTOR_TOTAL_MS=75000; /* one bigger call bundles follow-up lessons */
+const TUTOR_TIMEOUT_MS=70000,TUTOR_TOTAL_MS=115000; /* one detailed call bundles follow-up lessons; hard cap + Stop so spinner never hangs */
 let tutor={mode:"ask",grade:1,photo:null,photoMime:"",busy:false,rec:null,listening:false,
  lesson:null,step:0,paused:false,follow:true,zoom:1,speed:1,timers:[],waitingCheck:false,lastQ:"",gen:0};
 function tutorKey(){try{return localStorage.getItem("chikus-gemini-key")||""}catch(e){return ""}}
@@ -644,15 +656,15 @@ function renderTutor(){
  ${hasKey?"":`<div class="setupNote"><span>👨‍👩‍👧 Ask a parent to set up AI Tutor in Settings.</span><button class="smallBtn" onclick="openSettings()">⚙️ Settings</button></div>`}
  <div class="modeChips">${chip("ask","💬 Ask")}${chip("photo","📷 Homework")}${chip("speak","🎤 Speak")}</div>
  <div class="boardWrap"><div class="boardEmpty"><span class="big">✏️🌈</span><b>What shall we learn today?</b>
-  Ask a question and the whole screen becomes my board. I'll write, draw and explain, step by step.
+  Ask a question and the whole screen becomes my board. I'll write, draw and explain the whole topic in detail, step by step.
   <div class="exChips">
    <button class="exChip" onclick="exampleQ('What is 7 + 5?')">What is 7 + 5?</button>
-   <button class="exChip" onclick="exampleQ('How does our tummy digest food?')">How does our tummy digest food?</button>
+   <button class="exChip" onclick="exampleQ('How does our digestive system work?')">How does our digestive system work?</button>
    <button class="exChip" onclick="exampleQ('Why is the sky blue?')">Why is the sky blue?</button>
    <button class="exChip" onclick="exampleQ('Teach me rhyming words')">Rhyming words</button>
   </div></div></div>
  <div class="askBar">
-  <textarea class="askBox" id="tutorQ" placeholder="Type your question… e.g. How does our tummy digest food?"></textarea>
+  <textarea class="askBox" id="tutorQ" placeholder="Type your question… e.g. How does our digestive system work?"></textarea>
   <img class="photoPrev" id="photoPrev" alt="Homework photo">
   <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="tutorPhoto(this)">
   <div class="errBox" id="tutorErr"></div>
@@ -706,22 +718,31 @@ function tutorPrompt(q){
  return {system:"You are a patient, cheerful whiteboard tutor for a Grade "+tutor.grade+" child (age 6-8) at Chiku's School. "+
  "ONLY help with schoolwork and learning topics for young children (math, reading, science, social studies). "+
  "If the request is not schoolwork for a young child, or is unsafe or grown-up content, gently refuse in one short lesson and suggest a school topic instead. "+
- "Use very simple words and short sentences. Teach like a teacher at a big board: write a title, show a simple labeled diagram, list Today's Path, explain one idea at a time, ask check questions with options written on the board, finish with key takeaways and follow-up questions to go deeper. "+
+ "ENGLISH ONLY: every word of the lesson, board text, questions and follow-ups must be in simple English. "+
+ "TEACH THE COMPLETE TOPIC IN DETAIL - this is the most important rule. A short summary is WRONG. "+
+ "Before writing, silently list every main part, stage, cause and connection of the topic, then teach ALL of them in a sensible order, one section per part or stage. "+
+ "For a process or cycle topic, teach the FULL cycle from start to finish with nothing skipped: for example the digestive system must go mouth -> food pipe -> stomach -> small intestine -> large intestine -> waste leaving the body, explaining each part's job and how food changes and moves. "+
+ "For a system topic, teach every major part and why it behaves as it does: for example the solar system must explain what the Sun is, each of the 8 planets one by one, and why planets orbit the Sun (gravity). "+
+ "Those are only examples - apply the same completeness to ANY topic. Explain hard words in simple words, give a real-life example or comparison in most sections, and connect each section to the next (what happens next and why). "+
+ "At the end the child should truly understand the whole topic and be able to answer questions about any part of it. "+
+ "Use simple words and short sentences, but never leave out a scientific part just to keep it short. "+
  "Return ONLY JSON matching the schema: title; coreIdea (one simple sentence, the big idea); "+
- "path: 3-4 short stops for Today's Path; "+
- "diagram: {emoji: one big emoji for the topic, title, parts: 3-5 labeled parts {label, note} like labels on a picture, e.g. Mouth - chews food}; "+
- "steps: 3-5 teaching steps. Each step: heading (short), say (1-2 short spoken sentences the tutor says out loud), "+
- "lines: 2-4 short handwritten board lines (each under 55 characters, use arrows -> and simple words), "+
- "board: 0-2 drawing commands, and check ONLY on 2 of the steps (a question with exactly 3 choices, answerIndex, explain: one kind sentence why the right answer is right). "+
+ "path: 6-10 short stops for Today's Path covering the whole topic; "+
+ "diagram: {emoji: one big emoji for the topic, title, parts: 6-10 labeled parts IN CORRECT ORDER (the board draws them top to bottom with arrows showing the flow/sequence), each part {emoji: one emoji for that part, label, note: its job in a few simple words}}; "+
+ "steps: 8-12 teaching sections for the main lesson (6-10 for a simple math calculation, still complete). Each section: heading (short, naming that part or stage), "+
+ "say (3-5 short spoken sentences, about 50-85 words, that fully explain this part: what it is, what it does, why it matters, an example), "+
+ "lines: 3-5 short handwritten board lines (each under 60 characters, use arrows -> and simple words, the key facts of this section), "+
+ "board: 0-2 drawing commands. "+
+ "NO QUESTIONS INSIDE SECTIONS. First explain the complete topic, and only AFTER all sections ask checks: exactly 4 check questions for the main lesson, each about a different part of the topic, with exactly 3 choices, answerIndex, and explain (1-2 kind sentences why the right answer is right). "+
  "Drawing commands: {type:'equation',text}; {type:'objects',emoji,count 1-20}; {type:'circles',count}; {type:'tenframe',filled 0-10}; "+
  "{type:'numberline',min,max,highlight:[numbers],from,to} max-min<=20; {type:'highlight',text}; {type:'arrow',text}. "+
- "takeaways: 2-3 short key ideas. "+
- "IMPORTANT - ONE CALL ONLY: also return followups: exactly 3 follow-up questions a curious child might ask next to go deeper, "+
- "and for EACH followup include its complete mini-lesson now (lesson: title, coreIdea, path 2-3 stops, diagram, steps 2-3 with a check on 1 step, "+
- "takeaways 2, followups 2-3 question strings only). The child will tap a follow-up and see that lesson instantly with NO new call, "+
- "so every follow-up lesson must be complete and ready to teach. Keep every line short so the whole reply stays compact. "+
- "If a homework photo is given, teach the problem in the photo and use its numbers/words on the board.",
- user:q||"Please teach me the homework problem in this photo, step by step on the board."};
+ "takeaways: 3-5 short key ideas covering the whole topic. "+
+ "IMPORTANT - ONE CALL ONLY: also return followups: exactly 3 follow-up suggestions for the NEXT related thing to learn, phrased like 'Do you want to know about the Galaxy?' or 'Shall we learn how the heart pumps blood?' - always closely related to this topic, going deeper or one step beyond it. "+
+ "For EACH followup include its complete lesson now (lesson: title, coreIdea, path 5-8 stops, diagram with 5-8 ordered parts, steps 5-8 complete sections with say of about 40-65 words each, checks exactly 3 at the end, takeaways 3, followups 3 related next-topic question strings only). "+
+ "The child will tap a follow-up and see that lesson instantly with NO new call, so every follow-up lesson must be complete and ready to teach. "+
+ "Priority if space gets tight: keep the MAIN lesson fully complete first; follow-up lessons may be a little shorter but must still cover their whole topic. "+
+ "If a homework photo is given, teach the problem in the photo completely and use its numbers/words on the board.",
+ user:q||"Please teach me the homework problem in this photo, completely and step by step on the board."};
 }
 function tutorSchema(){const cmd={type:"OBJECT",properties:{
  type:{type:"STRING"},text:{type:"STRING"},emoji:{type:"STRING"},count:{type:"INTEGER"},filled:{type:"INTEGER"},
@@ -733,15 +754,16 @@ function tutorSchema(){const cmd={type:"OBJECT",properties:{
   title:{type:"STRING"},coreIdea:{type:"STRING"},
   path:{type:"ARRAY",items:{type:"STRING"}},
   diagram:{type:"OBJECT",properties:{emoji:{type:"STRING"},title:{type:"STRING"},
-   parts:{type:"ARRAY",items:{type:"OBJECT",properties:{label:{type:"STRING"},note:{type:"STRING"}},required:["label","note"]}}},
+   parts:{type:"ARRAY",items:{type:"OBJECT",properties:{emoji:{type:"STRING"},label:{type:"STRING"},note:{type:"STRING"}},required:["emoji","label","note"]}}},
    required:["emoji","title","parts"]},
   steps:{type:"ARRAY",items:{type:"OBJECT",properties:{
    heading:{type:"STRING"},say:{type:"STRING"},lines:{type:"ARRAY",items:{type:"STRING"}},
-   board:{type:"ARRAY",items:cmd},check},required:["heading","say","lines"]}},
+   board:{type:"ARRAY",items:cmd}},required:["heading","say","lines"]}},
+  checks:{type:"ARRAY",items:check},
   takeaways:{type:"ARRAY",items:{type:"STRING"}},
   followups:{type:"ARRAY",items:followItems}},
-  required:["title","coreIdea","path","diagram","steps","takeaways","followups"]});
- /* main lesson followups carry full cached mini-lessons; nested followups are strings only */
+  required:["title","coreIdea","path","diagram","steps","checks","takeaways","followups"]});
+ /* main lesson followups carry full cached lessons; nested followups are strings only */
  return lesson({type:"OBJECT",properties:{question:{type:"STRING"},lesson:lesson({type:"STRING"})},
   required:["question","lesson"]})}
 function parseLessonText(text){
@@ -765,7 +787,7 @@ async function callGemini(key,q,onStatus){
  if(tutor.photo)parts.push({inline_data:{mime_type:tutor.photoMime,data:tutor.photo}});
  const body={systemInstruction:{parts:[{text:p.system}]},
   contents:[{role:"user",parts}],
-  generationConfig:{temperature:0.4,maxOutputTokens:6000,responseMimeType:"application/json",responseSchema:tutorSchema()}};
+  generationConfig:{temperature:0.4,maxOutputTokens:12000,responseMimeType:"application/json",responseSchema:tutorSchema()}};
  const started=Date.now();let lastErr=null;
  for(let i=0;i<GEMINI_MODELS.length;i++){
   const model=GEMINI_MODELS[i];
@@ -796,31 +818,36 @@ function cancelTutor(){tutor.cancelled=true;try{tutor.abortCtl&&tutor.abortCtl.a
 function normalizeLesson(j,depth){
  depth=depth||0;
  const str=(v,n)=>String(v||"").slice(0,n||120);
- const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&(s.say||s.heading)).slice(0,7).map(s=>({
-  heading:str(s.heading,60),say:str(s.say,300),
-  lines:(Array.isArray(s.lines)?s.lines:[]).slice(0,4).map(x=>str(x,90)),
-  board:(Array.isArray(s.board)?s.board:[]).slice(0,3),
-  check:(s.check&&Array.isArray(s.check.choices)&&s.check.choices.length>=2)?{
-   question:str(s.check.question,160),choices:s.check.choices.slice(0,3).map(x=>str(x,90)),
-   answerIndex:Math.min(Math.max(0,s.check.answerIndex|0),Math.min(2,s.check.choices.length-1)),
-   explain:str(s.check.explain,200)}:null}));
+ const maxSteps=depth===0?12:8, maxChecks=depth===0?4:3;
+ const normCheck=c=>(c&&Array.isArray(c.choices)&&c.choices.length>=2&&c.question)?{
+   question:str(c.question,180),choices:c.choices.slice(0,3).map(x=>str(x,90)),
+   answerIndex:Math.min(Math.max(0,c.answerIndex|0),Math.min(2,c.choices.length-1)),
+   explain:str(c.explain,260)}:null;
+ const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&(s.say||s.heading)).slice(0,maxSteps).map(s=>({
+  heading:str(s.heading,70),say:str(s.say,750),
+  lines:(Array.isArray(s.lines)?s.lines:[]).slice(0,5).map(x=>str(x,110)),
+  board:(Array.isArray(s.board)?s.board:[]).slice(0,3)}));
  if(!steps.length)throw new Error("empty");
+ /* questions ONLY at the end: top-level checks; legacy per-step checks are moved to the end too */
+ let checks=(Array.isArray(j&&j.checks)?j.checks:[]).map(normCheck).filter(Boolean);
+ if(!checks.length&&j&&Array.isArray(j.steps))
+  checks=j.steps.map(s=>normCheck(s&&s.check)).filter(Boolean);
+ checks=checks.slice(0,maxChecks);
  const d=(j&&j.diagram)||{};
  const followups=(Array.isArray(j&&j.followups)?j.followups:[]).slice(0,3).map(f=>{
-  if(typeof f==="string")return{question:str(f,110),lesson:null};
+  if(typeof f==="string")return{question:str(f,130),lesson:null};
   let cached=null;
   if(depth===0&&f&&f.lesson){try{cached=normalizeLesson(f.lesson,1)}catch(e){cached=null}}
-  return{question:str(f&&f.question,110),lesson:cached};
+  return{question:str(f&&f.question,130),lesson:cached};
  }).filter(f=>f.question);
- return {title:str(j&&j.title,80)||"Let's learn!",coreIdea:str(j&&j.coreIdea,200),
-  path:(Array.isArray(j&&j.path)?j.path:steps.map(s=>s.heading)).slice(0,5).map(x=>str(x,60)),
-  diagram:{emoji:str(d.emoji,8)||"🌈",title:str(d.title,60),
-   parts:(Array.isArray(d.parts)?d.parts:[]).slice(0,6).map(p=>({label:str(p&&p.label,40),note:str(p&&p.note,80)}))},
-  steps,
-  takeaways:(Array.isArray(j&&j.takeaways)?j.takeaways:[]).slice(0,4).map(x=>str(x,110)),
+ return {title:str(j&&j.title,90)||"Let's learn!",coreIdea:str(j&&j.coreIdea,260),
+  path:(Array.isArray(j&&j.path)?j.path:steps.map(s=>s.heading)).slice(0,10).map(x=>str(x,70)),
+  diagram:{emoji:str(d.emoji,8)||"🌈",title:str(d.title,70),
+   parts:(Array.isArray(d.parts)?d.parts:[]).slice(0,10).map(p=>({emoji:str(p&&p.emoji,8)||"⭐",label:str(p&&p.label,50),note:str(p&&p.note,120)}))},
+  steps,checks,
+  takeaways:(Array.isArray(j&&j.takeaways)?j.takeaways:[]).slice(0,5).map(x=>str(x,130)),
   followups};
 }
-/* ---------- Full-screen board view ---------- */
 function boardEl(id){return document.getElementById(id)}
 function clearTimers(){tutor.timers.forEach(t=>clearTimeout(t));tutor.timers=[]}
 function later(fn,ms){const t=setTimeout(fn,ms);tutor.timers.push(t);return t}
@@ -852,63 +879,209 @@ function enterBoard(){
  document.body.appendChild(v);
  document.body.style.overflow="hidden";
  const sc=boardEl("bScroll");
- sc.addEventListener("scroll",()=>{ /* user scrolling up pauses follow, like the video */
-  if(tutor.follow&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-160)setFollow(false);});
+ /* Only a real user scroll (touch/wheel) can turn Follow-me off; the board's own
+    auto-scroll to the spoken line must never disable it (that was the sync bug). */
+ const markUser=()=>{tutor.userScrollAt=Date.now()};
+ sc.addEventListener("touchmove",markUser,{passive:true});
+ sc.addEventListener("wheel",markUser,{passive:true});
+ sc.addEventListener("scroll",()=>{
+  if(!tutor.follow||!tutor.currentEl)return;
+  if(Date.now()-(tutor.userScrollAt||0)>600)return; /* programmatic scroll: ignore */
+  const r=tutor.currentEl.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+  if(r.bottom<sr.top+40||r.top>sr.bottom-40)setFollow(false);
+ });
 }
 function exitBoard(silent){
- clearTimers();stopSpeak();cancelTutor();
+ clearTimers();stopSpeak();cancelTutor();tutor.gen++;
  const v=boardEl("boardView");if(v)v.remove();
  document.body.style.overflow="";
- tutor.paused=false;tutor.waitingCheck=false;tutor.busy=false;
+ tutor.paused=false;tutor.waitingCheck=false;tutor.busy=false;tutor.currentEl=null;
+ if(tutor.checkResolve){const r=tutor.checkResolve;tutor.checkResolve=null;r()}
  if(!silent&&view.screen==="tutor")renderTutor();
 }
 function setAvatar(state){const a=boardEl("bAvatar");if(a)a.className="bAvatar "+state}
-function setFollow(on){tutor.follow=on;const b=boardEl("bFollow");if(b)b.classList.toggle("on",on);if(on)boardScroll()}
+function setFollow(on){tutor.follow=on;const b=boardEl("bFollow");if(b)b.classList.toggle("on",on);
+ if(on){if(tutor.currentEl)ensureVisible(tutor.currentEl,true);else boardScroll()}}
 function toggleFollow(){setFollow(!tutor.follow)}
 function boardScroll(){if(!tutor.follow)return;const sc=boardEl("bScroll");
  if(sc)sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"})}
+/* Keep the exact element being read on screen: scroll it to the middle of the
+   board area whenever it is outside (or near the edge of) the visible area. */
+function ensureVisible(el,force){
+ if(!el||!tutor.follow)return;
+ const sc=boardEl("bScroll");if(!sc)return;
+ const r=el.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+ if(!force&&r.top>=sr.top+56&&r.bottom<=sr.bottom-56)return;
+ const top=sc.scrollTop+(r.top-sr.top)-Math.max(40,(sc.clientHeight-r.height)/2);
+ sc.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+}
 function cycleZoom(){const zs=[0.8,0.9,1,1.15,1.3];let i=zs.indexOf(tutor.zoom);tutor.zoom=zs[(i+1)%zs.length];
  const b=boardEl("bBoard");if(b)b.style.setProperty("--bz",tutor.zoom);
- const z=boardEl("bZoom");if(z)z.textContent=Math.round(tutor.zoom*100)+"% ⌄"}
+ const z=boardEl("bZoom");if(z)z.textContent=Math.round(tutor.zoom*100)+"% ⌄";
+ if(tutor.currentEl)later(()=>ensureVisible(tutor.currentEl,true),60)}
 function cycleSpeed(){const ss=[0.75,1,1.25,1.5];let i=ss.indexOf(tutor.speed);tutor.speed=ss[(i+1)%ss.length];
- const b=boardEl("bSpeed");if(b)b.textContent=tutor.speed+"x ⌄"}
+ const b=boardEl("bSpeed");if(b)b.textContent=tutor.speed+"x ⌄";
+ /* current short phrase finishes at its rate (highlight stays exact);
+    the next phrase - a few seconds away - uses the new speed */ }
 function togglePause(){
  tutor.paused=!tutor.paused;
  const p=boardEl("bPause"),r=boardEl("bResume");
  if(p)p.textContent=tutor.paused?"▶":"⏸";
  if(r)r.classList.toggle("show",tutor.paused);
+ const sp=tutor.speech;
  try{if("speechSynthesis" in window){tutor.paused?speechSynthesis.pause():speechSynthesis.resume()}}catch(e){}
+ if(sp){
+  if(tutor.paused){sp.pausedAt=Date.now();clearInterval(sp.wordTimer);clearTimeout(sp.fallback)}
+  else{sp.startedAt+=Date.now()-(sp.pausedAt||Date.now());sp.pausedAt=0;armSpeechTimers(sp)}
+ }
  if(!tutor.paused&&tutor.resumeFn){const f=tutor.resumeFn;tutor.resumeFn=null;f()}
 }
 function raiseHand(){if(!tutor.paused)togglePause();
  setCaption("Yes? Type your question below, or tap Resume when you are ready. ✋");
  const i=boardEl("bInput");if(i)i.focus()}
-function setCaption(text){
+/* ----- Speech with word-by-word highlight on board + caption, kept in sync ----- */
+function wordSpansHtml(text){
+ return String(text||"").split(/\s+/).filter(Boolean)
+  .map(w=>`<span class="w">${esc(w)}</span>`).join(" ");
+}
+function setCaption(text){ /* static caption (thinking / errors / paused) */
  const c=boardEl("bCaption");if(!c)return;
- const words=String(text||"").split(/\s+/).filter(Boolean);
- c.innerHTML=words.map(w=>`<span class="w">${esc(w)}</span>`).join(" ");
- const spans=c.querySelectorAll(".w");let i=0;
- const per=Math.max(160,420/tutor.speed);
- const tick=()=>{if(i>0&&spans[i-1])spans[i-1].classList.add("on");
-  if(i<spans.length){spans[i].classList.add("on");i++;later(tick,per)}};
- tick();
+ c.innerHTML=wordSpansHtml(text);
+ c.querySelectorAll(".w").forEach(w=>w.classList.add("on"));
 }
-function speak(text,onDone){
- stopSpeak();
- const done=()=>{setAvatar("");if(onDone)onDone()};
- try{if(!("speechSynthesis" in window)){done();return}
-  const u=new SpeechSynthesisUtterance(text);u.rate=0.92*tutor.speed;u.pitch=1.1;
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
-  let fired=false;const fin=()=>{if(!fired){fired=true;done()}};
-  u.onend=fin;u.onerror=fin;
-  setAvatar("speaking");
-  try{speechSynthesis.resume()}catch(e){}
-  speechSynthesis.speak(u);
-  later(fin,Math.max(2500,text.split(/\s+/).length*650/tutor.speed)); /* voice never blocks the board */
- }catch(e){done()}
+function splitPhrases(text){
+ const sentences=String(text||"").match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g)||[String(text||"")];
+ const phrases=[];
+ for(const snt of sentences){
+  const words=snt.trim().split(/\s+/).filter(Boolean);
+  let cur=[];
+  for(const w of words){
+   cur.push(w);
+   if(cur.length>=13||(cur.length>=7&&/[,;:]$/.test(w))){phrases.push(cur.join(" "));cur=[]}
+  }
+  if(cur.length)phrases.push(cur.join(" "));
+ }
+ return phrases.filter(Boolean);
 }
-function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function highlightWords(el,from,to){ /* words [from,to) done, word `to` current */
+ if(!el)return;
+ const spans=el.querySelectorAll(".w");
+ spans.forEach((sp,i)=>{
+  sp.classList.toggle("done",i<to);
+  sp.classList.toggle("on",i===to);
+ });
+}
+function armSpeechTimers(sp){
+ clearInterval(sp.wordTimer);clearTimeout(sp.fallback);
+ const tick=()=>{
+  if(tutor.speech!==sp||tutor.paused)return;
+  const elapsed=Date.now()-sp.startedAt;
+  let idx=Math.floor(elapsed/sp.msPerWord);
+  if(sp.boundaryIdx>idx)idx=sp.boundaryIdx; /* real voice position wins when reported */
+  idx=Math.min(idx,sp.words.length-1);
+  if(idx!==sp.idx){sp.idx=idx;sp.onWord(idx)}
+ };
+ sp.wordTimer=setInterval(tick,110);tick();
+ const remain=Math.max(900,(sp.noVoice?sp.words.length*sp.msPerWord+350:sp.words.length*sp.msPerWord*1.7+1200)-(Date.now()-sp.startedAt));
+ sp.fallback=setTimeout(()=>{if(tutor.speech===sp&&!tutor.paused)sp.finish()},remain);
+}
+function speakPhrase(gen,phrase,onWord){
+ return new Promise(resolve=>{
+  const words=phrase.split(/\s+/).filter(Boolean);
+  const rate=0.92*tutor.speed;
+  const sp={gen,words,idx:-1,boundaryIdx:-1,rate,
+   msPerWord:410/rate,startedAt:Date.now(),pausedAt:0,onWord,
+   wordTimer:null,fallback:null,resolve,
+   finish(){if(tutor.speech!==sp)return;tutor.speech=null;
+    clearInterval(sp.wordTimer);clearTimeout(sp.fallback);
+    setAvatar("");onWord(words.length);resolve(true)}};
+  tutor.speech=sp;
+  onWord(0);
+  let spoke=false;
+  try{
+   if("speechSynthesis" in window){
+    const u=new SpeechSynthesisUtterance(phrase);
+    u.rate=rate;u.pitch=1.1;u.lang="en-US";
+    const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
+    u.onboundary=ev=>{
+     if(typeof ev.charIndex!=="number")return;
+     const upto=phrase.slice(0,ev.charIndex).trim();
+     sp.boundaryIdx=upto?upto.split(/\s+/).length-1:0;
+    };
+    u.onend=()=>sp.finish();
+    u.onerror=()=>sp.finish();
+    setAvatar("speaking");
+    try{speechSynthesis.resume()}catch(e){}
+    speechSynthesis.speak(u);
+    spoke=true;
+    if(tutor.paused){try{speechSynthesis.pause()}catch(e){}sp.pausedAt=Date.now()}
+   }
+  }catch(e){spoke=false}
+  if(!spoke){ /* no voice: still highlight word by word at reading pace */
+   sp.msPerWord=410/rate;sp.noVoice=true;
+   sp.fallback=setTimeout(()=>{if(!tutor.paused)sp.finish()},words.length*sp.msPerWord+350);
+   sp.wordTimer=setInterval(()=>{
+    if(tutor.speech!==sp||tutor.paused)return;
+    const idx=Math.min(words.length-1,Math.floor((Date.now()-sp.startedAt)/sp.msPerWord));
+    if(idx!==sp.idx){sp.idx=idx;onWord(idx)}
+   },110);
+   if(tutor.paused)sp.pausedAt=Date.now();
+   return;
+  }
+  if(!tutor.paused)armSpeechTimers(sp);
+ });
+}
+async function waitWhilePaused(gen){
+ while(tutor.paused&&gen===tutor.gen&&boardEl("boardView"))
+  await new Promise(r=>setTimeout(r,220));
+}
+async function waitMs(gen,ms){
+ let left=ms;
+ while(left>0&&gen===tutor.gen&&boardEl("boardView")){
+  if(tutor.paused){await waitWhilePaused(gen);continue}
+  const step=Math.min(left,200);
+  await new Promise(r=>setTimeout(r,step));left-=step;
+ }
+}
+/* Speak `text`; highlight the same words on the board element `boardSayEl`
+   (which must contain word spans for exactly this text) and in the caption,
+   scrolling so the spoken words stay visible. */
+async function speakText(gen,text,boardSayEl){
+ const epoch=tutor.speechEpoch||0;
+ const phrases=splitPhrases(text);
+ let offset=0;
+ if(boardSayEl){tutor.currentEl=boardSayEl;ensureVisible(boardSayEl,true)}
+ for(const phrase of phrases){
+  if(gen!==tutor.gen||epoch!==(tutor.speechEpoch||0)||!boardEl("boardView"))return false;
+  await waitWhilePaused(gen);
+  if(gen!==tutor.gen||epoch!==(tutor.speechEpoch||0))return false;
+  const cap=boardEl("bCaption");
+  if(cap)cap.innerHTML=wordSpansHtml(phrase);
+  const capSpans=cap?cap.querySelectorAll(".w"):[];
+  const startOffset=offset;
+  const nWords=phrase.split(/\s+/).filter(Boolean).length;
+  await speakPhrase(gen,phrase,idx=>{
+   highlightWords(boardSayEl,startOffset,startOffset+idx);
+   capSpans.forEach((sp,i)=>{sp.classList.toggle("on",i<=idx)});
+   if(boardSayEl&&idx<nWords){
+    const spans=boardSayEl.querySelectorAll(".w");
+    const cur=spans[startOffset+idx];
+    if(cur)ensureVisible(cur);
+   }
+  });
+  offset+=nWords;
+ }
+ if(boardSayEl)highlightWords(boardSayEl,0,offset);
+ return gen===tutor.gen;
+}
+function stopSpeak(){
+ tutor.speechEpoch=(tutor.speechEpoch||0)+1;
+ try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+ const sp=tutor.speech;
+ if(sp){tutor.speech=null;clearInterval(sp.wordTimer);clearTimeout(sp.fallback);sp.resolve(false)}
+ setAvatar("");
+}
 
 /* board drawing commands (math visuals) */
 function boardCmd(c){
@@ -946,9 +1119,10 @@ async function askTutor(followQ){
 async function startLesson(q){
  if(tutor.busy)return;
  const key=tutorKey();if(!key)return;
- tutor.busy=true;tutor.cancelled=false;tutor.lastQ=q;tutor.gen++;
+ tutor.busy=true;tutor.cancelled=false;tutor.lastQ=q;
+ if(!boardEl("boardView"))enterBoard(); /* enterBoard bumps gen; capture after */
+ tutor.gen++;
  const gen=tutor.gen;
- if(!boardEl("boardView"))enterBoard();
  clearTimers();stopSpeak();tutor.paused=false;tutor.waitingCheck=false;
  const p=boardEl("bPause");if(p)p.textContent="⏸";
  const r=boardEl("bResume");if(r)r.classList.remove("show");
@@ -961,7 +1135,7 @@ async function startLesson(q){
  const ticker=setInterval(()=>{const el=boardEl("bThink");if(!el){clearInterval(ticker);return}
   const secs=Math.round((Date.now()-t0)/1000);
   el.innerHTML=(phase==="drawing"?"✏️ Drawing your lesson…":phase==="trying"?"🔄 That was slow — trying again, faster…":"🤔 Thinking…")+
-   `<small>${secs}s — usually under 30 seconds</small><button class="ctrlBtn" style="margin-top:14px" onclick="cancelTutor()">✋ Stop</button>`},1000);
+   `<small>${secs}s — a full detailed lesson usually takes 20-60 seconds</small><button class="ctrlBtn" style="margin-top:14px" onclick="cancelTutor()">✋ Stop</button>`},1000);
  tutor.timers.push(ticker);
  try{
   const lesson=normalizeLesson(await callGemini(key,q,st=>{phase=st}));
@@ -985,80 +1159,108 @@ async function startLesson(q){
   setCaption(msg);
  }finally{tutor.busy=false;tutor.cancelled=false}
 }
-function playLesson(gen){
+function diagramHtml(L){
+ const d=L.diagram;
+ if(!d||(!d.parts.length&&!d.emoji))return "";
+ const nodes=d.parts.map((p,i)=>
+  `${i?'<div class="bArrow">⬇</div>':""}
+   <div class="bNode"><span class="nNum">${i+1}</span><span class="nEmoji">${esc(p.emoji||"⭐")}</span>
+   <span><b>${esc(p.label)}</b><span class="nNote">${esc(p.note)}</span></span></div>`).join("");
+ return `<div class="bDiagram"><div class="dEmoji">${esc(d.emoji)}</div>
+  ${d.title?`<div class="dTitle">${esc(d.title)}</div>`:""}
+  <div class="bFlow">${nodes}</div></div>`;
+}
+async function playLesson(gen){
  const L=tutor.lesson,board=boardEl("bBoard");
- board.innerHTML="";
+ board.innerHTML="";tutor.currentEl=null;
  if(tutor.photo)appendBoard(`<img class="bPhoto" src="data:${tutor.photoMime};base64,${tutor.photo}" alt="Homework photo">`);
- appendBoard(`<div class="bTitle">${esc(L.title)}</div>`);
- if(L.diagram&&(L.diagram.parts.length||L.diagram.emoji))
-  appendBoard(`<div class="bDiagram"><div class="dEmoji">${esc(L.diagram.emoji)}</div>
-   ${L.diagram.title?`<div class="dTitle">${esc(L.diagram.title)}</div>`:""}
-   <div class="bParts">${L.diagram.parts.map(p=>`<div><b>${esc(p.label)}</b> — ${esc(p.note)}</div>`).join("")}</div></div>`);
+ const titleEl=appendBoard(`<div class="bTitle">${wordSpansHtml(L.title)}</div>`)
+   .querySelector(".bTitle");
+ if(L.diagram&&(L.diagram.parts.length||L.diagram.emoji))appendBoard(diagramHtml(L));
  appendBoard(`<div class="bHead">Today's Path</div><div class="bPath" id="bPath">${
   L.path.map((p,i)=>`<div id="path${i}">${i+1}. ${esc(p)} <span class="tick">✓</span></div>`).join("")}</div>`);
- if(L.coreIdea)appendBoard(`<div class="bHead">The Big Idea:</div><div class="bLine bCore">${esc(L.coreIdea)}</div>`);
- setCaption(L.coreIdea||L.title);
- speak((L.coreIdea?L.title+". "+L.coreIdea:L.title),()=>{if(gen===tutor.gen)playStep(gen,0)});
+ let coreEl=null;
+ if(L.coreIdea)coreEl=appendBoard(`<div class="bHead">The Big Idea:</div>
+   <div class="bLine bCore bSay">${wordSpansHtml(L.coreIdea)}</div>`).querySelector(".bSay");
+ const sc=boardEl("bScroll");if(sc)sc.scrollTop=0;
+ if(!await speakText(gen,L.title,titleEl))return;
+ if(L.coreIdea&&!await speakText(gen,L.coreIdea,coreEl))return;
+ /* Explain the COMPLETE topic first - no questions in the middle. */
+ for(let i=0;i<L.steps.length;i++){
+  if(gen!==tutor.gen||!boardEl("boardView"))return;
+  await waitWhilePaused(gen);
+  if(gen!==tutor.gen)return;
+  tutor.step=i;tickPath(i);
+  const s=L.steps[i];
+  const sec=appendBoard(`<div class="bSection" id="sec${i}">
+   ${s.heading?`<div class="bHead">${i+1}. ${esc(s.heading)}</div>`:""}
+   ${s.lines.map(ln=>`<div class="bLine">${esc(ln)}</div>`).join("")}
+   ${s.board.map(c=>boardCmd(c)).join("")}
+   <div class="bSay">${wordSpansHtml(s.say)}</div></div>`);
+  const sayEl=sec.querySelector(".bSay");
+  tutor.currentEl=sec.querySelector(".bHead")||sayEl;
+  ensureVisible(tutor.currentEl,true);
+  await waitMs(gen,450/tutor.speed); /* let the writing land before speaking */
+  if(!await speakText(gen,s.say,sayEl))return;
+  tickPath(i+1);
+  await waitMs(gen,500/tutor.speed);
+ }
+ /* Only now, after the full explanation: cross-questions to test understanding. */
+ if(L.checks.length){
+  const intro="Now you know the whole topic! Let me ask you some questions to check what you learned.";
+  const introEl=appendBoard(`<div class="bHead">⭐ Question Time!</div>
+   <div class="bSay">${wordSpansHtml(intro)}</div>`).querySelector(".bSay");
+  if(!await speakText(gen,intro,introEl))return;
+  for(let ci=0;ci<L.checks.length;ci++){
+   if(gen!==tutor.gen||!boardEl("boardView"))return;
+   await showCheck(gen,ci);
+   if(gen!==tutor.gen)return;
+   await waitMs(gen,500/tutor.speed);
+  }
+ }
+ finishLesson(gen);
 }
 function tickPath(upto){const L=tutor.lesson;if(!L)return;
  const n=L.path.length;if(!n)return;
  const done=Math.round(upto/L.steps.length*n);
  for(let i=0;i<n;i++){const el=boardEl("path"+i);if(el)el.classList.toggle("done",i<done)}}
-function playStep(gen,i){
- if(gen!==tutor.gen||!boardEl("boardView"))return;
- const L=tutor.lesson;
- if(i>=L.steps.length){finishLesson(gen);return}
- if(tutor.paused){tutor.resumeFn=()=>playStep(gen,i);return}
- tutor.step=i;tickPath(i);
- const s=L.steps[i];
- if(s.heading)appendBoard(`<div class="bHead">${esc(s.heading)}</div>`);
- s.lines.forEach((ln,k)=>later(()=>{if(gen===tutor.gen)
-  appendBoard(`<div class="bLine">${esc(ln)}${k===s.lines.length-1?' <span class="pencil">✏️</span>':""}</div>`)},
-  k*650/tutor.speed));
- s.board.forEach((c,k)=>later(()=>{if(gen===tutor.gen)appendBoard(boardCmd(c))},
-  (s.lines.length+k)*650/tutor.speed));
- setCaption(s.say+(s.check?" "+s.check.question:""));
- speak(s.say,()=>{
-  if(gen!==tutor.gen)return;
-  if(s.check){showCheck(gen,i)}
-  else later(()=>playStep(gen,i+1),700/tutor.speed);
+function showCheck(gen,ci){
+ const ck=tutor.lesson.checks[ci];
+ tutor.waitingCheck=true;
+ const wrap=appendBoard(`<div class="bSection"><div class="bHead">Question ${ci+1} of ${tutor.lesson.checks.length}</div>
+  <div class="bLine"><b>${esc(ck.question)}</b></div>
+  <div id="check${ci}">${ck.choices.map((c,j)=>
+   `<button class="bOpt" id="opt${ci}_${j}" onclick="answerCheck(${ci},${j})">${"ABC"[j]}) ${esc(c)}</button>`).join("")}
+  <button class="bOpt idk" id="opt${ci}_idk" onclick="answerCheck(${ci},-1)">🤷 I don't know</button></div>
+  <div id="checkFb${ci}"></div></div>`);
+ tutor.currentEl=wrap.querySelector(".bHead");
+ ensureVisible(tutor.currentEl,true);
+ return new Promise(resolve=>{
+  tutor.checkResolve=resolve;
+  speakText(gen,ck.question,null);
  });
 }
-function showCheck(gen,i){
- const s=tutor.lesson.steps[i],ck=s.check;
- tutor.waitingCheck=true;
- appendBoard(`<div class="bHead">Quick Check</div><div class="bLine"><b>${esc(ck.question)}</b></div>
-  <div id="check${i}">${ck.choices.map((c,j)=>
-   `<button class="bOpt" id="opt${i}_${j}" onclick="answerCheck(${i},${j})">${"ABC"[j]}) ${esc(c)}</button>`).join("")}
-  <button class="bOpt idk" id="opt${i}_idk" onclick="answerCheck(${i},-1)">🤷 I don't know</button></div>
-  <div id="checkFb${i}"></div>`);
- setCaption("Take a look at the choices on the board: "+ck.question);
- speak(ck.question);
-}
-function answerCheck(i,j){
- const ck=tutor.lesson.steps[i].check;if(!ck||!tutor.waitingCheck)return;
+async function answerCheck(ci,j){
+ const ck=tutor.lesson&&tutor.lesson.checks[ci];
+ if(!ck||!tutor.waitingCheck)return;
+ tutor.waitingCheck=false;
  const gen=tutor.gen;
- const fb=boardEl("checkFb"+i);
- if(j===ck.answerIndex){
-  tutor.waitingCheck=false;
-  ck.choices.forEach((c,k)=>{const el=boardEl("opt"+i+"_"+k);if(el){el.disabled=true;if(k===j)el.classList.add("good")}});
-  const idk=boardEl("opt"+i+"_idk");if(idk)idk.disabled=true;
-  if(fb)fb.innerHTML=`<div class="bExplain">✅ <b>Yes! Great job!</b> ${esc(ck.explain)}</div>`;
-  setCaption("Yes! Great job! "+ck.explain);
-  boardScroll();
-  speak("Yes! Great job! "+ck.explain,()=>later(()=>playStep(gen,i+1),600/tutor.speed));
- }else{
-  if(j>=0){const el=boardEl("opt"+i+"_"+j);if(el){el.disabled=true;el.classList.add("bad")}}
-  const right=boardEl("opt"+i+"_"+ck.answerIndex);if(right)right.classList.add("good");
-  tutor.waitingCheck=false;
-  ck.choices.forEach((c,k)=>{const el=boardEl("opt"+i+"_"+k);if(el)el.disabled=true});
-  const idk=boardEl("opt"+i+"_idk");if(idk)idk.disabled=true;
-  const lead=j<0?"No problem — let's learn it together!":"Good try — that one is a trap!";
-  if(fb)fb.innerHTML=`<div class="bExplain">${j<0?"💡":"❌"} <b>${lead}</b> ${esc(ck.explain)}</div>`;
-  setCaption(lead+" "+ck.explain);
-  boardScroll();
-  speak(lead+" "+ck.explain,()=>later(()=>playStep(gen,i+1),600/tutor.speed));
- }
+ stopSpeak(); /* stop reading the question */
+ const fb=boardEl("checkFb"+ci);
+ const right=j===ck.answerIndex;
+ ck.choices.forEach((c,k)=>{const el=boardEl("opt"+ci+"_"+k);
+  if(el){el.disabled=true;if(k===ck.answerIndex)el.classList.add("good");
+   else if(k===j)el.classList.add("bad")}});
+ const idk=boardEl("opt"+ci+"_idk");if(idk)idk.disabled=true;
+ const lead=right?"Yes! Great job!":j<0?"No problem — let's learn it together!":"Good try — that one is a trap!";
+ const fbText=lead+" "+ck.explain;
+ let fbEl=null;
+ if(fb){fb.innerHTML=`<div class="bExplain bSay">${right?"✅":j<0?"💡":"❌"} <b>${wordSpansHtml(fbText)}</b></div>`;
+  fbEl=fb.querySelector(".bSay")}
+ if(fbEl){tutor.currentEl=fbEl;ensureVisible(fbEl,true)}
+ await speakText(gen,fbText,fbEl);
+ const resolve=tutor.checkResolve;tutor.checkResolve=null;
+ if(resolve)resolve();
 }
 function finishLesson(gen){
  const L=tutor.lesson;tickPath(L.steps.length);
@@ -1068,8 +1270,8 @@ function finishLesson(gen){
  if(L.followups.length)
   appendBoard(`<div class="bFollowUps"><div class="bHead">Want to go deeper?</div>${
    L.followups.map((f,i)=>`<button class="fu" onclick="followUp(${i})">🔍 ${esc(f.question)}</button>`).join("")}</div>`);
- setCaption("Great learning today! Tap a question to go deeper, or type your own below. 🎉");
- speak("Great learning today! Tap a question to go deeper, or type your own.");
+ boardScroll();
+ speakText(gen,"Great learning today! You know this topic now. Tap a question to go deeper, or type your own below.",null);
 }
 function followUp(i){
  const f=tutor.lesson&&tutor.lesson.followups[i];if(!f)return;
