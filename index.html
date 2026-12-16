@@ -79,9 +79,35 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:0 16px 30px}
 .ctrlBtn:disabled{opacity:.45}
 .errBox{background:#fee2e2;border-radius:16px;padding:16px;font-size:17px;line-height:1.5;margin:12px 0;display:none}
 .photoPrev{max-width:100%;border-radius:16px;margin:10px 0;display:none}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.gearBtn{flex:0 0 auto;width:52px;height:52px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:27px;cursor:pointer}
+.gearBtn:active{transform:scale(.95)}
+.tutorTop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tutorTop .back{margin:0}
+.tutorTop h2{flex:1;margin:0;font-size:21px}
+.gradeSeg{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.gradeSeg button{border:0;background:transparent;border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px;cursor:pointer;color:#6b7280}
+.gradeSeg button.on{background:#6d28d9;color:#fff}
+.modeChips{display:flex;gap:8px;margin:0 0 12px}
+.modeChip{flex:1;padding:12px 4px;border:3px solid transparent;background:#fff;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:center}
+.modeChip.on{border-color:#f59e0b;background:#fffbeb}
+.boardWrap{background:linear-gradient(160deg,#fffdf5,#fff7e0);border:5px solid #92400e;border-radius:22px;padding:16px 14px;min-height:46vh;box-shadow:0 8px 24px rgba(146,64,14,.18),inset 0 0 30px rgba(146,64,14,.06)}
+.boardWrap .board{border:0;box-shadow:none;min-height:0;padding:6px 2px;background-color:transparent}
+.boardEmpty{text-align:center;padding:38px 10px;color:#92400e}
+.boardEmpty .big{font-size:56px;display:block;margin-bottom:10px}
+.boardEmpty b{font-size:22px;display:block;margin-bottom:6px}
+.exChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.exChip{border:2px solid #f59e0b;background:#fff;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.askBar{position:sticky;bottom:10px;background:#fff;border-radius:20px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);margin-top:14px}
+.askBar .askBox{min-height:56px;font-size:18px;border-width:2px}
+.setupNote{display:flex;align-items:center;gap:10px;background:#fffbeb;border:2px dashed #f59e0b;border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:15px;font-weight:600}
+.setupNote span{flex:1}
+.settingsCard{background:#fff;border-radius:22px;padding:20px 16px;box-shadow:0 4px 18px rgba(0,0,0,.1);line-height:1.6}
+.statusPill{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:#fee2e2;color:#991b1b}
+.statusPill.ok{background:#dcfce7;color:#166534}
 .spin{font-size:20px;font-weight:800;text-align:center;padding:22px 0}.spin small{display:block;font-size:14px;color:#5b6b82;margin-top:8px;font-weight:600}
 </style></head><body>
-<header><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></header>
+<header><div><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></div><button class="gearBtn" onclick="openSettings()" aria-label="Settings" title="Settings">⚙️</button></header>
 <div class="wrap" id="app"></div>
 <footer>Chiku's School • Made for young learners • Progress saves automatically</footer>
 <script>
@@ -459,7 +485,7 @@ function key(g,sub,code){return g+"-"+sub+"-"+code}
 function prog(g,sub,code){return progress[key(g,sub,code)]||{score:0,answered:0,correct:0,stars:0}}
 function starsFor(score){return score>=90?3:score>=60?2:score>=30?1:0}
 function totals(){let stars=0,mastered=0,answered=0;for(const k in progress){const p=progress[k];stars+=starsFor(p.score||0);if((p.score||0)>=90)mastered++;answered+=p.answered||0}return{stars,mastered,answered}}
-function render(){if(view.screen==="home")renderHome();else if(view.screen==="skills")renderSkills();else if(view.screen==="tutor")renderTutor();else renderPractice();window.scrollTo(0,0)}
+function render(){if(view.screen==="home")renderHome();else if(view.screen==="skills")renderSkills();else if(view.screen==="tutor")renderTutor();else if(view.screen==="settings")renderSettings();else renderPractice();window.scrollTo(0,0)}
 function renderHome(){const t=totals();
  app.innerHTML=`
  <div class="stats"><div class="stat"><b>⭐ ${t.stars}</b><span>Stars earned</span></div>
@@ -519,53 +545,82 @@ function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractic
 /* ---------- AI TUTOR (Gemini, parent's own key, this device only) ---------- */
 const GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash"]; /* fast model first; max 2 attempts so wait stays bounded */
 const TUTOR_TIMEOUT_MS=20000,TUTOR_TOTAL_MS=45000;
-let tutor={grade:1,steps:[],i:0,title:"",photo:null,photoMime:"",busy:false,askDone:false,answeredAsk:false,rec:null,listening:false};
+let tutor={mode:"ask",grade:1,steps:[],i:0,title:"",photo:null,photoMime:"",busy:false,askDone:false,answeredAsk:false,rec:null,listening:false};
 function tutorKey(){try{return localStorage.getItem("chikus-gemini-key")||""}catch(e){return ""}}
 function openTutor(){view.screen="tutor";tutor.grade=view.grade;render()}
+function openSettings(){stopSpeak();view.screen="settings";render()}
+function renderSettings(){
+ const hasKey=!!tutorKey();
+ app.innerHTML=`<button class="back" onclick="goHome()">← Home</button>
+ <h2 class="title">⚙️ Settings</h2>
+ <div class="settingsCard">
+  <div class="q" style="margin-top:0">🤖 AI Tutor setup <span style="font-size:14px;color:#6b7280">(for parents)</span></div>
+  <p>Status: <span class="statusPill ${hasKey?"ok":""}">${hasKey?"✅ Saved on this device ••••":"Not set up yet"}</span></p>
+  <p>1. Get a free Gemini API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a><br>
+  2. Paste it below and tap Save. It is stored <b>only on this device</b> — never in the website code, and never shown on the AI Tutor page.</p>
+  <div class="keyRow"><input id="keyInput" type="password" placeholder="${hasKey?"Paste a new key to replace it":"Paste Gemini API key"}" autocomplete="off">
+  <button class="smallBtn" onclick="saveTutorKey()">Save key</button>
+  ${hasKey?`<button class="smallBtn alt" onclick="removeTutorKey()">Remove key</button>`:""}</div>
+  <div class="errBox" id="settingsMsg"></div>
+  <button class="next" style="display:block" onclick="openTutor()">🤖 Open AI Tutor</button>
+ </div>
+ <p class="saved">AI can make mistakes — a grown-up should check important answers.</p>`;
+}
+function settingsMsg(msg,ok){const e=document.getElementById("settingsMsg");if(e){e.textContent=msg;e.style.display="block";e.style.background=ok?"#dcfce7":"#fee2e2"}}
 function renderTutor(){
  const hasKey=!!tutorKey();
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- app.innerHTML=`<button class="back" onclick="stopSpeak();goHome()">← Subjects</button>
- <h2 class="title">🤖 AI Tutor Whiteboard</h2>
- <div class="grades">${[1,2].map(g=>`<button class="gradeBtn ${tutor.grade===g?"on":""}" onclick="tutor.grade=${g};renderTutor()">Grade ${g}</button>`).join("")}</div>
- ${hasKey?`<div class="setup">✅ Gemini key saved on this device only.
-   <div class="keyRow"><button class="smallBtn alt" onclick="removeTutorKey()">Remove key</button></div></div>`
- :`<div class="setup"><b>👨‍👩‍👧 Parent setup (one time):</b><br>
-   1. Get a free Gemini API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>
-   2. Paste it here and tap Save. It is stored <b>only on this device</b> — never in the website code.
-   <div class="keyRow"><input id="keyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off">
-   <button class="smallBtn" onclick="saveTutorKey()">Save key</button></div></div>`}
- <div class="card">
-  <div class="q">What shall we learn? 🌈</div>
-  <textarea class="askBox" id="tutorQ" placeholder="Type a question… e.g. What is 7 + 5?"></textarea>
-  <div class="modeRow">
-   <button class="modeBtn" id="micBtn" onclick="tutorSpeak()">${SR?"🎤 Speak":"🎤 Speak (not on this browser)"}</button>
-   <label class="modeBtn" style="text-align:center">📷 Homework photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="tutorPhoto(this)"></label>
-  </div>
+ const chip=(m,label)=>`<button class="modeChip ${tutor.mode===m?"on":""}" onclick="setTutorMode('${m}')">${label}</button>`;
+ app.innerHTML=`
+ <div class="tutorTop"><button class="back" onclick="stopSpeak();goHome()">←</button>
+  <h2>🤖 AI Tutor</h2>
+  <div class="gradeSeg">${[1,2].map(g=>`<button class="${tutor.grade===g?"on":""}" onclick="tutor.grade=${g};renderTutor()">Gr ${g}</button>`).join("")}</div></div>
+ ${hasKey?"":`<div class="setupNote"><span>👨‍👩‍👧 Ask a parent to set up AI Tutor in Settings.</span><button class="smallBtn" onclick="openSettings()">⚙️ Settings</button></div>`}
+ <div class="modeChips">${chip("ask","💬 Ask")}${chip("photo","📷 Homework")}${chip("speak","🎤 Speak")}</div>
+ <div class="boardWrap"><div id="tutorStage">
+  <div class="boardEmpty"><span class="big">✏️🌈</span><b>What shall we learn today?</b>
+  Ask a question below and I'll draw it on the board, step by step.
+  <div class="exChips">
+   <button class="exChip" onclick="exampleQ('What is 7 + 5?')">What is 7 + 5?</button>
+   <button class="exChip" onclick="exampleQ('Why is the sky blue?')">Why is the sky blue?</button>
+   <button class="exChip" onclick="exampleQ('Teach me rhyming words')">Rhyming words</button>
+  </div></div>
+ </div></div>
+ <div class="askBar">
+  <textarea class="askBox" id="tutorQ" placeholder="Type your question… e.g. What is 7 + 5?"></textarea>
   <img class="photoPrev" id="photoPrev" alt="Homework photo">
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="tutorPhoto(this)">
   <div class="errBox" id="tutorErr"></div>
   <button class="next" id="tutorGo" style="display:block" onclick="askTutor()">✨ Teach me!</button>
-  <div id="tutorStage"></div>
- </div>
- <p class="saved">AI can make mistakes — a grown-up should check important answers.</p>`;
+ </div>`;
  if(tutor.photo){const p=document.getElementById("photoPrev");p.src="data:"+tutor.photoMime+";base64,"+tutor.photo;p.style.display="block"}
  if(tutor.steps.length)renderTutorStep(false);
 }
+function setTutorMode(m){
+ tutor.mode=m;
+ document.querySelectorAll(".modeChip").forEach((el,i)=>el.classList.toggle("on",["ask","photo","speak"][i]===m));
+ if(m==="photo"){const f=document.getElementById("photoInput");if(f)f.click()}
+ else if(m==="speak")tutorSpeak();
+ else{const q=document.getElementById("tutorQ");if(q)q.focus()}
+}
+function exampleQ(q){const el=document.getElementById("tutorQ");if(el){el.value=q;el.focus()}}
 function saveTutorKey(){const v=document.getElementById("keyInput").value.trim();
- if(!v){tutorErr("Please paste the Gemini API key first.");return}
+ if(!v){settingsMsg("Please paste the Gemini API key first.");return}
  try{localStorage.setItem("chikus-gemini-key",v)}catch(e){}
- renderTutor()}
-function removeTutorKey(){try{localStorage.removeItem("chikus-gemini-key")}catch(e){}renderTutor()}
+ renderSettings();settingsMsg("✅ Key saved on this device only.",true)}
+function removeTutorKey(){try{localStorage.removeItem("chikus-gemini-key")}catch(e){}
+ renderSettings();settingsMsg("Key removed from this device.",true)}
 function tutorErr(msg){const e=document.getElementById("tutorErr");if(e){e.textContent=msg;e.style.display="block"}}
+function setTutorModeLabel(){const chips=document.querySelectorAll(".modeChip");if(chips[2])chips[2].textContent=tutor.listening?"🔴 Listening…":"🎤 Speak"}
 function tutorSpeak(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){tutorErr("Speaking is not supported in this browser. Please type the question instead.");return}
  if(tutor.listening){try{tutor.rec.stop()}catch(e){}return}
  const rec=new SR();tutor.rec=rec;rec.lang="en-US";rec.interimResults=false;
  rec.onresult=ev=>{const t=ev.results[0][0].transcript;document.getElementById("tutorQ").value=t};
- rec.onend=()=>{tutor.listening=false;const b=document.getElementById("micBtn");if(b)b.textContent="🎤 Speak"};
+ rec.onend=()=>{tutor.listening=false;setTutorModeLabel()};
  rec.onerror=()=>{tutor.listening=false;tutorErr("I could not hear that. Please try again or type it.")};
- tutor.listening=true;document.getElementById("micBtn").textContent="🔴 Listening… tap to stop";
+ tutor.listening=true;setTutorModeLabel();
  try{rec.start()}catch(e){tutor.listening=false;tutorErr("Microphone could not start. Please type the question.")}
 }
 function tutorPhoto(input){
@@ -653,7 +708,7 @@ async function callGemini(key,q,onStatus){
 function cancelTutor(){tutor.cancelled=true;try{tutor.abortCtl&&tutor.abortCtl.abort()}catch(e){}}
 async function askTutor(){
  const key=tutorKey();
- if(!key){tutorErr("A grown-up needs to save the free Gemini key above first, then tap Teach me again.");window.scrollTo(0,0);return}
+ if(!key){tutorErr("Ask a parent to set up AI Tutor in Settings first.");window.scrollTo(0,0);return}
  const q=document.getElementById("tutorQ").value.trim();
  if(!q&&!tutor.photo){tutorErr("Type a question, speak it, or add a homework photo first.");return}
  if(tutor.busy)return;tutor.busy=true;tutor.cancelled=false;stopSpeak();
@@ -677,8 +732,8 @@ async function askTutor(){
   tutor.title=lesson.title;tutor.steps=lesson.steps;tutor.i=0;tutor.askDone=false;tutor.answeredAsk=false;
   renderTutorStep(true);
  }catch(e){
-  const msg=e.message==="badkey"?"That Gemini key did not work. A grown-up should check the key saved above (get one free at aistudio.google.com/apikey)."
-   :e.message==="quota"?"The free Gemini limit is used up for now. Please wait a minute and try again."
+  const msg=e.message==="badkey"?"AI Tutor setup needs checking — ask a parent to open Settings."
+   :e.message==="quota"?"AI Tutor is busy right now. Please wait a minute and try again."
    :e.message==="timeout"?"That took too long, so I stopped waiting. Tap Try again — it is usually faster the second time."
    :e.message==="network"?"No internet connection. Please check Wi-Fi and try again."
    :e.message==="cancelled"?"Stopped. Tap Teach me whenever you are ready."
