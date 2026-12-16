@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chiku's School — Grades 1 & 2</title>
+<meta name="theme-color" content="#6d28d9">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#eef4fb;min-height:100vh;color:#1e1b4b}
+header{background:linear-gradient(90deg,#0b5cad,#12805c);color:#fff;padding:18px 16px 14px;border-radius:0 0 24px 24px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.92;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 90px}
+.stats{display:flex;gap:10px;margin:14px 0}
+.stat{flex:1;background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:#6b7280}
+.grades{display:flex;gap:10px;margin:6px 0 16px}
+.gradeBtn{flex:1;padding:16px;border:3px solid transparent;border-radius:18px;font-size:19px;font-weight:800;background:#fff;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.gradeBtn.on{border-color:#6d28d9;background:#ede9fe}
+.subjGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:640px){.subjGrid{grid-template-columns:repeat(4,1fr)}}
+.subj{border:0;border-radius:20px;padding:20px 10px;color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);min-height:118px}
+.subj .ic{font-size:40px;display:block;margin-bottom:6px}.subj small{display:block;font-weight:600;opacity:.92;margin-top:4px;font-size:12px}
+.math{background:linear-gradient(140deg,#2563eb,#06b6d4)}.ela{background:linear-gradient(140deg,#db2777,#f59e0b)}
+.sci{background:linear-gradient(140deg,#059669,#84cc16)}.soc{background:linear-gradient(140deg,#7c3aed,#ec4899)}
+.back{background:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.1);margin-bottom:12px}
+h2.title{margin:4px 0 12px;font-size:23px}
+.skill{width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:16px;padding:14px;margin:0 0 10px;text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.07);font-size:16px}
+.skill .ic{font-size:28px}.skill .nm{flex:1;font-weight:700}.skill .nm small{display:block;color:#6b7280;font-weight:500;margin-top:2px}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#eab308);border-radius:99px}
+.score{min-width:56px;text-align:center;background:#ede9fe;border-radius:12px;padding:8px 4px;font-weight:800;color:#6d28d9}
+.score small{display:block;font-size:10px;color:#6b7280}
+.card{background:#fff;border-radius:22px;padding:20px 16px;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.pTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px}
+.pill{background:#fef9c3;border-radius:999px;padding:6px 12px;font-size:14px}
+.q{font-size:24px;font-weight:800;line-height:1.35;margin:10px 0}
+.visual{font-size:42px;line-height:1.5;letter-spacing:4px;text-align:center;margin:12px 0;word-break:break-all}
+.passage{background:#eff6ff;border-radius:14px;padding:14px;font-size:18px;line-height:1.55;margin:10px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.choice{padding:20px 10px;font-size:22px;font-weight:800;border:3px solid #e5e7eb;background:#f9fafb;border-radius:18px;cursor:pointer;min-height:72px}
+.choice:active{transform:scale(.98)}
+.choice.good{background:#dcfce7;border-color:#22c55e}.choice.bad{background:#fee2e2;border-color:#ef4444}
+.choice:disabled{opacity:.95}
+.feedback{margin-top:16px;border-radius:16px;padding:16px;font-size:18px;line-height:1.45;display:none}
+.feedback.ok{display:block;background:#dcfce7}.feedback.no{display:block;background:#fee2e2}
+.next{width:100%;margin-top:14px;padding:18px;border:0;border-radius:18px;background:linear-gradient(90deg,#0b5cad,#12805c);color:#fff;font-size:20px;font-weight:800;cursor:pointer;display:none}
+.confetti{font-size:30px;text-align:center;letter-spacing:6px}
+.saved{text-align:center;color:#6b7280;font-size:13px;margin-top:14px}
+footer{text-align:center;color:#6b7280;font-size:12px;padding:0 16px 30px}
+</style></head><body>
+<header><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></header>
+<div class="wrap" id="app"></div>
+<footer>Chiku's School • Made for young learners • Progress saves automatically</footer>
+<script>
+"use strict";
+const DB="https://azul-game-f39fb-default-rtdb.firebaseio.com",CODE="Hv8PdQPnerSC9P3JODw6ki";
+const BASE=DB+"/rooms/chikus-"+CODE+"/progress";
+let progress={};try{progress=JSON.parse(localStorage.getItem("chikus-v1")||"{}")}catch(e){}
+let saveTimer=null;
+function save(){try{localStorage.setItem("chikus-v1",JSON.stringify(progress))}catch(e){}
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>{fetch(BASE+".json",{method:"PUT",body:JSON.stringify(progress)}).then(()=>{const el=document.getElementById("saved");if(el)el.textContent="☁️ Progress saved"}).catch(()=>{})},600)}
+async function loadCloud(){try{const r=await fetch(BASE+".json");const cloud=await r.json();if(cloud&&typeof cloud==="object"){
+ for(const k in cloud){const c=cloud[k],l=progress[k];if(!l||(c.score||0)>(l.score||0)||((c.answered||0)>(l.answered||0)&&(c.score||0)>=(l.score||0)))progress[k]=c}
+ try{localStorage.setItem("chikus-v1",JSON.stringify(progress))}catch(e){} render();}}catch(e){}}
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function Q(q,correct,wrong,explain,visual,passage){const set=[String(correct)];for(const w of shuffle(wrong.map(String))){if(set.length>=4)break;if(!set.includes(w))set.push(w)}
+ let n=1;while(set.length<4&&!isNaN(Number(correct))&&String(correct).trim()!==""){const v=String(Number(correct)+n);if(!set.includes(v))set.push(v);n++;if(n>50)break}
+ return{q,choices:shuffle(set),answer:String(correct),explain,visual:visual||"",passage:passage||""}}
+const near=(v,d)=>[v+d,v-d,v+d*2,v+1,v-1,v+10,v-10].filter(x=>x>=0&&x!==v);
+const EMOJI=["🍎","⭐","🐶","🎈","🍓","🐱","🌸","🚗","🍌","🦋","⚽","🐢"];
+/* ---------- MATH GENERATORS ---------- */
+function addQ(max,regroup){let a,b;do{a=R(2,max);b=R(2,max)}while(a+b>max*1.6||(regroup===false&&(a%10)+(b%10)>9)||(regroup===true&&(a%10)+(b%10)<10));
+ return Q(`What is ${a} + ${b}?`,a+b,near(a+b,R(1,3)),`${a} + ${b} = ${a+b}. Count on from ${a}: ${Array.from({length:Math.min(b,5)},(_,i)=>a+i+1).join(", ")}${b>5?"…":""}`)}
+function subQ(max,regroup){let a,b;do{a=R(5,max);b=R(1,a-1)}while(regroup===false&&(a%10)<(b%10)||regroup===true&&(a%10)>=(b%10));
+ return Q(`What is ${a} − ${b}?`,a-b,near(a-b,R(1,3)),`${a} − ${b} = ${a-b}. Start at ${a} and count back ${b}.`)}
+const NAMES=["Mia","Leo","Ava","Sam","Zoe","Ben","Lily","Max","Ruby","Eli"];
+const THINGS=[["marbles","🔵"],["stickers","⭐"],["apples","🍎"],["crayons","🖍️"],["cookies","🍪"],["books","📚"],["shells","🐚"],["balloons","🎈"]];
+const GEN={
+count20(){const n=R(3,20),e=pick(EMOJI);return Q("How many do you see?",n,near(n,1),`Count them one by one: there are ${n}.`,e.repeat(n))},
+countTens(){const t=R(2,9);return Q("Count by tens. How many in all?",t*10,near(t*10,10),`${t} groups of 10 makes ${t*10}.`,"🔟 ".repeat(t))},
+add10(){return addQ(9)},add20(){let a=R(4,15),b=R(3,18-a);return Q(`What is ${a} + ${b}?`,a+b,near(a+b,1),`${a} + ${b} = ${a+b}. Make a ten first, then add the rest.`)},
+sub10(){return subQ(10)},sub20(){return subQ(20)},
+compare(max){return()=>{let a=R(2,max),b=R(2,max);if(a===b)b++;const big=Math.random()<.5;
+ return Q(big?"Which number is GREATER?":"Which number is SMALLER?",big?Math.max(a,b):Math.min(a,b),[big?Math.min(a,b):Math.max(a,b)],`${Math.max(a,b)} is greater than ${Math.min(a,b)}.`)} },
+place2(){const t=R(1,9),o=R(0,9),n=t*10+o;return Math.random()<.5?Q(`In ${n}, how many TENS are there?`,t,near(t,1),`${n} = ${t} tens and ${o} ones.`)
+ :Q(`What number is ${t} tens and ${o} ones?`,n,near(n,10),`${t} tens is ${t*10}, plus ${o} ones is ${n}.`)},
+shapes1(){const S=[["triangle","🔺",3],["square","🟦",4],["circle","⭕",0],["rectangle","▭",4],["star","⭐",5]];const s=pick(S);
+ return Math.random()<.5?Q("What shape is this?",s[0],S.filter(x=>x!==s).map(x=>x[0]),`This shape is a ${s[0]}.`,s[1])
+ :Q(`How many sides does a ${s[0]} have?`,s[2],near(s[2],1),`A ${s[0]} has ${s[2]} sides.`)},
+patterns(){const pairs=[["🔴","🔵"],["⭐","🌙"],["🍎","🍌"],["🟦","🟨"],["🐶","🐱"]];const p=pick(pairs);const pat=[p[0],p[1],p[0],p[1],p[0]];
+ return Q("What comes next in the pattern?",p[1],[p[0],"🟢","💜"],`The pattern repeats ${p[0]} ${p[1]}, so ${p[1]} comes next.`,pat.join(" ")+" ❓")},
+timeHour(){const h=R(1,12);return Q(`The clock shows the short hand on ${h} and the long hand on 12. What time is it?`,`${h}:00`,[`${h}:30`,`${h%12+1}:00`,`12:${String(h).padStart(2,"0")}`],`Long hand on 12 means o'clock, so it is ${h}:00.`)},
+money1(){const C=[["penny",1,"🟤"],["nickel",5,"⚪"],["dime",10,"⚪"],["quarter",25,"⚪"]];const c=pick(C);
+ return Q(`How many cents is a ${c[0]} worth?`,`${c[1]}¢`,C.filter(x=>x!==c).map(x=>x[1]+"¢"),`A ${c[0]} is worth ${c[1]} cents.`)},
+wordAddSub(max){return()=>{const n=pick(NAMES),t=pick(THINGS),a=R(4,max),b=R(2,a-1);
+ if(Math.random()<.5)return Q(`${n} has ${a} ${t[0]} and gets ${b} more. How many ${t[0]} now?`,a+b,near(a+b,1),`${a} + ${b} = ${a+b} ${t[0]}.`,t[1].repeat(Math.min(a,10)));
+ return Q(`${n} has ${a} ${t[0]} and gives away ${b}. How many are left?`,a-b,near(a-b,1),`${a} − ${b} = ${a-b} ${t[0]} left.`)}},
+add2digit(){return addQ(60,false)},addRegroup(){return addQ(89,true)},
+sub2digit(){return subQ(99,false)},subRegroup(){return subQ(99,true)},
+place3(){const h=R(1,9),t=R(0,9),o=R(0,9),n=h*100+t*10+o;const which=R(0,2);
+ const labels=["HUNDREDS","TENS","ONES"],vals=[h,t,o];
+ return Q(`In ${n}, what digit is in the ${labels[which]} place?`,vals[which],near(vals[which],1),`${n} = ${h} hundreds, ${t} tens, ${o} ones.`)},
+skipCount(){const step=pick([2,5,10]),start=R(1,6)*step;const seq=[start,start+step,start+step*2,start+step*3];
+ return Q(`Count by ${step}s. What comes next?`,start+step*4,near(start+step*4,step),`Each number goes up by ${step}: ${seq.join(", ")}, ${start+step*4}.`,seq.join(" , ")+" , ❓")},
+evenOdd(){const n=R(2,99);return Q(`Is ${n} even or odd?`,n%2?"odd":"even",[n%2?"even":"odd"],n%2?`${n} ends in ${n%10}, so it is odd.`:`${n} ends in ${n%10} and can be split into two equal groups, so it is even.`)},
+arrays(){const r=R(2,4),c=R(2,5);return Q(`There are ${r} rows with ${c} in each row. How many in all?`,r*c,near(r*c,c),`${r} rows of ${c} is ${Array(r).fill(c).join(" + ")} = ${r*c}.`,Array(r).fill("⭐".repeat(c)).join("\n"))},
+fractions(){const F=[["one half","1/2"],["one third","1/3"],["one fourth","1/4"],["two fourths","2/4"],["three fourths","3/4"]];const f=pick(F);
+ return Q(`A pizza is cut into equal parts. Which fraction shows ${f[0]}?`,f[1],F.filter(x=>x!==f).map(x=>x[1]),`${f[0]} is written ${f[1]}.`,"🍕")},
+timeHalf(){const h=R(1,12),half=Math.random()<.5;return Q(`The short hand is ${half?"halfway between "+h+" and "+(h%12+1):"on "+h} and the long hand is on ${half?"6":"12"}. What time is it?`,half?`${h}:30`:`${h}:00`,[`${h}:15`,`${h%12+1}:00`,`${h}:45`],half?`Long hand on 6 means 30 minutes: ${h}:30.`:`Long hand on 12 means o'clock: ${h}:00.`)},
+moneyCount(){const d=R(0,4),n=R(0,3),p=R(0,4);const total=d*10+n*5+p;if(total===0)return GEN.moneyCount();
+ return Q(`You have ${d} dimes, ${n} nickels and ${p} pennies. How many cents is that?`,`${total}¢`,near(total,5).map(x=>x+"¢"),`Dimes ${d*10}¢ + nickels ${n*5}¢ + pennies ${p}¢ = ${total}¢.`)},
+measure(){const a=R(3,18),b=R(3,18);if(a===b)return GEN.measure();
+ return Q(`A pencil is ${a} cm long. A crayon is ${b} cm long. Which is longer?`,a>b?"pencil":"crayon",[a>b?"crayon":"pencil","they are equal"],`${Math.max(a,b)} cm is longer than ${Math.min(a,b)} cm.`)},
+shapes2(){const S=[["triangle",3,3],["square",4,4],["rectangle",4,4],["pentagon",5,5],["hexagon",6,6],["octagon",8,8]];const s=pick(S);
+ return Math.random()<.5?Q(`How many sides does a ${s[0]} have?`,s[1],near(s[1],1),`A ${s[0]} has ${s[1]} sides.`)
+ :Q(`How many corners (vertices) does a ${s[0]} have?`,s[2],near(s[2],1),`A ${s[0]} has ${s[2]} corners.`)}
+};
+/* ---------- ELA / SCIENCE / SOCIAL BANKS ---------- */
+function bankQ(bank){const item=pick(bank);return Q(item[0],item[1],item[2],item[3]||`The answer is ${item[1]}.`,item[4]||"",item[5]||"")}
+const B={
+beginSound:[["Which word starts with the /b/ sound?","ball",["cat","sun","fish"]],["Which word starts with the /m/ sound?","moon",["dog","pig","hat"]],
+["Which word starts with the /s/ sound?","sun",["top","ball","run"]],["Which word starts with the /d/ sound?","dog",["fish","cat","egg"]],
+["Which word starts with the /f/ sound?","fish",["ball","sun","pig"]],["Which word starts with the /p/ sound?","pig",["moon","top","dog"]],
+["Which word starts with the /t/ sound?","top",["cat","fish","ball"]],["Which word starts with the /c/ sound?","cat",["sun","dog","moon"]]],
+endSound:[["Which word ends with the /t/ sound?","cat",["dog","sun","pig"]],["Which word ends with the /g/ sound?","dog",["cat","fish","ball"]],
+["Which word ends with the /n/ sound?","sun",["pig","top","egg"]],["Which word ends with the /p/ sound?","cup",["cat","dog","sun"]],
+["Which word ends with the /sh/ sound?","fish",["ball","pig","top"]],["Which word ends with the /l/ sound?","ball",["cat","sun","dog"]]],
+rhyme:[["Which word rhymes with CAT?","hat",["dog","sun","pig"]],["Which word rhymes with DOG?","frog",["cat","ball","fish"]],
+["Which word rhymes with SUN?","run",["pig","top","egg"]],["Which word rhymes with BALL?","tall",["cat","fish","sun"]],
+["Which word rhymes with PIG?","big",["dog","hat","cup"]],["Which word rhymes with CAKE?","snake",["pig","sun","ball"]],
+["Which word rhymes with FISH?","dish",["cat","dog","top"]],["Which word rhymes with TREE?","bee",["sun","pig","hat"]]],
+sight:[["Which word is THE?","the",["tha","teh","she"]],["Which word is AND?","and",["adn","end","ant"]],
+["Which word is YOU?","you",["yuo","your","yes"]],["Which word is SAID?","said",["sad","sand","seed"]],
+["Which word is LOOK?","look",["book","took","luck"]],["Which word is WITH?","with",["wish","wth","width"]],
+["Which word is THEY?","they",["them","then","day"]],["Which word is HAVE?","have",["hove","gave","half"]]],
+shortVowel:[["Which word has the short A sound, like CAT?","map",["cake","tree","bike"]],
+["Which word has the short E sound, like BED?","hen",["tree","cake","bike"]],
+["Which word has the short I sound, like PIG?","fish",["bike","tree","cake"]],
+["Which word has the short O sound, like DOG?","top",["boat","tree","bike"]],
+["Which word has the short U sound, like SUN?","cup",["cute","tree","cake"]]],
+plural:[["What is the plural of CAT?","cats",["cates","caties","cat"]],["What is the plural of DOG?","dogs",["doges","dogies","dog"]],
+["What is the plural of BOX?","boxes",["boxs","boxies","box"]],["What is the plural of BUS?","buses",["buss","busies","bus"]],
+["What is the plural of BABY?","babies",["babys","babyes","baby"]],["What is the plural of APPLE?","apples",["applees","applies","apple"]]],
+opposites:[["What is the opposite of HOT?","cold",["warm","big","fast"]],["What is the opposite of BIG?","small",["tall","loud","happy"]],
+["What is the opposite of UP?","down",["over","left","in"]],["What is the opposite of DAY?","night",["morning","sun","light"]],
+["What is the opposite of FAST?","slow",["quick","big","loud"]],["What is the opposite of HAPPY?","sad",["glad","funny","kind"]],
+["What is the opposite of OPEN?","closed",["wide","empty","new"]],["What is the opposite of FULL?","empty",["big","heavy","wet"]]],
+nouns:[["Which word is a noun (a person, place or thing)?","dog",["run","happy","quickly"]],
+["Which word is a noun?","school",["jump","big","slowly"]],["Which word is a noun?","apple",["eat","red","fast"]],
+["Which word is a noun?","teacher",["sing","kind","happily"]],["Which word is a noun?","park",["play","green","loudly"]]],
+verbs:[["Which word is a verb (an action word)?","jump",["dog","happy","table"]],
+["Which word is a verb?","read",["book","blue","school"]],["Which word is a verb?","swim",["fish","wet","pond"]],
+["Which word is a verb?","sing",["song","loud","bird"]],["Which word is a verb?","eat",["apple","yummy","plate"]]],
+punct:[["Which mark ends a question?","?",[".","!"," ,"]],["Which sentence is correct?","I like dogs.",["i like dogs","I like dogs","I Like Dogs."]],
+["Which mark shows excitement?","!",[".","?",","]],["Which sentence asks a question?","Where is my hat?",["Where is my hat.","I have a hat!","My hat is red."]],
+["A sentence starts with a ___ letter.","capital",["small","red","silent"]]],
+alpha:[["Which letter comes after B?","C",["A","D","E"]],["Which letter comes before M?","L",["N","K","O"]],
+["Which word comes first in ABC order?","apple",["banana","cat","dog"]],["Which word comes first in ABC order?","ball",["cat","dog","fish"]],
+["Which letter comes after S?","T",["R","U","V"]],["Which letter is first in the alphabet?","A",["B","Z","M"]]],
+longVowel:[["Which word has a long A sound, like CAKE?","rain",["cat","map","hat"]],
+["Which word has a long E sound, like TREE?","leaf",["bed","hen","egg"]],
+["Which word has a long I sound, like BIKE?","kite",["pig","fish","sit"]],
+["Which word has a long O sound, like BOAT?","snow",["dog","top","box"]],
+["Which word has a long U sound, like CUTE?","mule",["cup","sun","bus"]]],
+digraph:[["Which word starts with the SH sound?","ship",["chip","thin","whale"]],
+["Which word starts with the CH sound?","chip",["ship","thin","phone"]],
+["Which word starts with the TH sound?","thin",["ship","chip","whale"]],
+["Which word starts with the WH sound?","whale",["ship","chip","thin"]],
+["Which word ends with the CK sound?","duck",["fish","bath","sing"]]],
+affix:[["What does UNHAPPY mean?","not happy",["very happy","happy again","happy person"]],
+["What does REPLAY mean?","play again",["not play","play before","player"]],
+["A TEACHER is a person who ___","teaches",["is taught","learns only","teaches badly"]],
+["What does HELPFUL mean?","full of help",["without help","help again","small help"]],
+["What does PREVIEW mean?","view before",["view after","not view","view again"]]],
+synAnt:[["Which word means the same as BIG?","large",["small","tiny","short"]],
+["Which word means the same as HAPPY?","glad",["sad","mad","tired"]],
+["Which word means the opposite of BEGIN?","end",["start","open","first"]],
+["Which word means the same as FAST?","quick",["slow","late","still"]],
+["Which word means the opposite of BRAVE?","afraid",["strong","bold","kind"]],
+["Which word means the same as SMALL?","tiny",["huge","wide","tall"]]],
+adjPron:[["In 'The big dog runs', which word is an adjective?","big",["dog","runs","the"]],
+["Which word can replace 'Mia' in 'Mia is kind'?","She",["He","They","It"]],
+["In 'She sings softly', which word is the verb?","sings",["she","softly","song"]],
+["Which word is an adjective?","red",["run","dog","quickly"]],
+["Which word can replace 'the boys' in 'The boys play'?","They",["He","She","It"]]],
+pastTense:[["What is the past tense of JUMP?","jumped",["jumps","jumping","jump"]],
+["What is the past tense of GO?","went",["goed","goes","going"]],
+["What is the past tense of EAT?","ate",["eated","eats","eating"]],
+["What is the past tense of PLAY?","played",["plays","playing","play"]],
+["What is the past tense of SEE?","saw",["seed","sees","seeing"]]],
+compound:[["Which is a compound word?","sunflower",["sunny","flowerpot plant","garden"]],
+["SUN + SHINE makes ___","sunshine",["sunny","shine sun","suns"]],
+["Which is a compound word?","rainbow",["rainy","colorful","cloud"]],
+["FOOT + BALL makes ___","football",["footy","ball foot","feet"]],
+["Which is a compound word?","cupcake",["cupboard door","sweet","cake shop"]]],
+contractions:[["What is the contraction for DO NOT?","don't",["dont'","do'nt","doesn't"]],
+["What does I'M mean?","I am",["I will","I was","I have"]],
+["What is the contraction for CAN NOT?","can't",["cant'","can'ot","couldn't"]],
+["What does SHE'S mean here: She's happy.","She is",["She was","She has gone","She will"]],
+["What is the contraction for IT IS?","it's",["its","it'is","its'"]]],
+mainIdea:[["A passage says dogs need food, water, walks and love. What is it mostly about?","How to care for a dog",["Why dogs bark","Types of cats","Dog tricks"]],
+["A passage tells how seeds grow into plants with sun and water. Main idea?","How plants grow",["Why rain falls","Types of trees","Gardening tools"]],
+["A passage lists foods that keep teeth healthy. Main idea?","Eating for healthy teeth",["Brushing games","Dentist visits","Sweet candy"]]]
+};
+const PASSAGES=[
+["Mia has a red kite. The wind blows and the kite flies high. Mia smiles and holds the string tight.","What color is Mia's kite?","red",["blue","green","yellow"],"The passage says Mia has a red kite."],
+["Sam found a puppy in the park. The puppy was small and brown. Sam gave it water.","Where did Sam find the puppy?","in the park",["at school","at home","in a store"],"Sam found the puppy in the park."],
+["The frog sat on a leaf. It saw a fly. Snap! The frog ate the fly.","What did the frog eat?","a fly",["a leaf","a fish","a bee"],"Snap! The frog ate the fly."],
+["Lily plants a seed. She waters it every day. Soon a green sprout grows.","What does Lily do every day?","waters the seed",["picks flowers","digs holes","reads a book"],"She waters it every day."],
+["Ben's class went to the zoo. They saw lions, monkeys and a tall giraffe. Ben liked the monkeys best.","Which animal did Ben like best?","monkeys",["lions","giraffe","elephants"],"Ben liked the monkeys best."],
+["It snowed all night. In the morning, Zoe built a snowman with a carrot nose.","What did Zoe use for the nose?","a carrot",["a stick","a stone","a button"],"The snowman had a carrot nose."],
+["The bee flies from flower to flower. It collects nectar to make honey.","Why does the bee visit flowers?","to collect nectar",["to sleep","to hide","to drink milk"],"It collects nectar to make honey."],
+["Max lost his tooth. He put it under his pillow. In the morning he found a coin.","Where did Max put his tooth?","under his pillow",["in a box","on the table","in his shoe"],"He put it under his pillow."]];
+function readingQ(){const p=pick(PASSAGES);return Q(p[1],p[2],p[3],p[4],"📖",p[0])}
+const SCI={
+living:[["Which one is living?","a tree",["a rock","a chair","a car"]],["Which one is NOT living?","a stone",["a dog","a flower","a bird"]],
+["Living things need ___","food and water",["toys","cars","shoes"]],["Which one can grow?","a puppy",["a ball","a book","a cup"]],
+["Which one is living?","a fish",["a boat","a spoon","a hat"]]],
+animalBabies:[["A baby dog is called a ___","puppy",["kitten","cub","calf"]],["A baby cat is called a ___","kitten",["puppy","chick","cub"]],
+["A baby frog starts as a ___","tadpole",["egg only","cub","kitten"]],["A baby chicken is a ___","chick",["duckling","puppy","calf"]],
+["A baby bear is a ___","cub",["kitten","chick","tadpole"]]],
+plantParts:[["Which part of a plant takes in water from the soil?","roots",["flower","leaf","stem"]],
+["Which part makes food using sunlight?","leaves",["roots","flower","seeds"]],
+["Plants need ___ to grow.","sunlight and water",["candy","toys","music"]],
+["Which part holds the plant up?","stem",["root","petal","seed"]],
+["Seeds grow into ___","new plants",["rocks","animals","clouds"]]],
+weather:[["What falls from clouds as rain?","water",["snow only","sand","leaves"]],
+["Which tool tells how hot or cold it is?","thermometer",["ruler","clock","scale"]],
+["On a windy day, a kite will ___","fly high",["sink","melt","grow"]],
+["Snow happens when it is very ___","cold",["hot","dry","loud"]],
+["What do we see after rain sometimes?","a rainbow",["the moon only","snow","stars only"]]],
+seasons:[["In which season do leaves fall from trees?","fall",["spring","summer","winter"]],
+["Which season is usually the hottest?","summer",["winter","fall","spring"]],
+["Flowers bloom and baby animals are born in ___","spring",["winter","fall","night"]],
+["In winter, water can freeze into ___","ice",["steam","sand","juice"]]],
+senses:[["Which sense do you use to hear a bell?","hearing",["seeing","tasting","smelling"]],
+["You use your ___ to taste an apple.","tongue",["nose","ears","hands"]],
+["Which sense helps you see colors?","sight",["smell","touch","taste"]],
+["You use your nose for ___","smelling",["hearing","seeing","tasting"]],
+["Feeling if something is soft uses ___","touch",["taste","sight","hearing"]]],
+materials:[["Which material is best for a raincoat?","plastic",["paper","cotton cloth","cardboard"]],
+["A window is made of ___ so we can see through it.","glass",["wood","metal","rubber"]],
+["Which one will float in water?","a wooden block",["a rock","a metal coin","a brick"]],
+["Ice is water that is ___","frozen solid",["a gas","hot","dry"]]],
+pushPull:[["To open a door toward you, you ___ it.","pull",["push","drop","spin"]],
+["Kicking a ball is a ___","push",["pull","melt","freeze"]],
+["A magnet can attract ___","a metal paper clip",["a wooden stick","paper","plastic"]],
+["Heavy things are ___ to move than light things.","harder",["easier","softer","quieter"]]],
+dayNight:[["The sun rises in the ___","morning",["night","evening only","midnight"]],
+["We see the moon and stars mostly at ___","night",["noon","morning","lunch"]],
+["Earth spinning causes ___","day and night",["rain","seasons only","tides only"]],
+["Shadows are longest when the sun is ___","low in the sky",["right above us","hidden","at noon"]]],
+healthy:[["Which food helps your body grow strong?","eggs",["candy","soda","chips"]],
+["How long should you brush your teeth?","2 minutes",["10 seconds","1 hour","not at all"]],
+["Which drink is best for your body?","water",["soda","energy drink","juice only"]],
+["Exercise makes your ___ strong.","heart and muscles",["teeth","hair","nails"]]],
+earth:[["Most of Earth is covered by ___","water",["desert","ice","forest"]],
+["Which is a landform?","mountain",["ocean","river","lake"]],
+["Plants and animals live in a ___","habitat",["garage","kitchen","school"]],
+["Recycling helps ___","keep Earth clean",["make more trash","waste water","cut trees"]]],
+lifeCycle:[["A butterfly starts as an egg, then a ___","caterpillar",["frog","bird","bee"]],
+["After a caterpillar, a butterfly becomes a ___","chrysalis",["tadpole","seed","egg"]],
+["A frog's life cycle: egg → tadpole → ___","frog",["butterfly","fish","snake"]],
+["A seed grows into a sprout, then a ___","plant",["rock","flower only","tree house"]]],
+habitats:[["Where does a polar bear live?","the Arctic",["the desert","the jungle","the ocean floor"]],
+["A camel is suited to live in the ___","desert",["rainforest","Arctic","pond"]],
+["Fish use ___ to breathe in water.","gills",["lungs","wings","fins only"]],
+["A beaver builds its home called a ___","lodge",["nest","web","hive"]],
+["Which animal lives in a rainforest?","monkey",["penguin","camel","polar bear"]]],
+adapt:[["A giraffe's long neck helps it ___","reach leaves high up",["swim fast","dig holes","see at night"]],
+["Thick fur helps animals in cold places ___","stay warm",["run fast","hide","swim"]],
+["A duck's webbed feet help it ___","swim",["climb","dig","fly higher"]],
+["Camouflage helps animals ___","hide from others",["stay warm","find food","make sounds"]]],
+matter:[["Water turning into ice is a change from liquid to ___","solid",["gas","powder","steam"]],
+["Steam is water as a ___","gas",["solid","liquid","ice"]],
+["Which is a liquid?","milk",["ice","wood","air"]],
+["Heating ice makes it ___","melt",["freeze","grow","shrink only"]]],
+forces:[["A ramp is a simple machine that helps ___","move things up",["make light","tell time","cook food"]],
+["Friction makes a sliding box ___","slow down",["speed up forever","float","melt"]],
+["Gravity pulls things ___","down toward Earth",["up to the sky","sideways","into space"]],
+["Which simple machine helps lift a flag?","pulley",["ramp","screw","wedge"]]],
+waterCycle:[["Water rising into the air from a lake is ___","evaporation",["rain","snow","freezing"]],
+["Clouds form when water vapor ___","condenses",["melts","freezes only","falls"]],
+["Rain, snow and hail are called ___","precipitation",["evaporation","condensation","collection"]],
+["The sun's heat drives the ___","water cycle",["moon cycle","rock cycle","seasons only"]]],
+rocks:[["Soil is made of tiny rocks and ___","dead plants and animals",["plastic","glass","metal"]],
+["Which rock is formed from cooled lava?","igneous",["sedimentary","metamorphic","sandstone only"]],
+["Plants grow best in soil with ___","nutrients and water",["rocks only","sand only","ice"]],
+["Fossils are ___ of living things from long ago.","remains",["pictures","toys","shadows"]]],
+space:[["Which planet do we live on?","Earth",["Mars","Venus","Jupiter"]],
+["The sun is a ___","star",["planet","moon","comet"]],
+["Which planet is closest to the sun?","Mercury",["Earth","Mars","Neptune"]],
+["The moon goes around the ___","Earth",["sun only","Mars","stars"]],
+["Which is the biggest planet?","Jupiter",["Earth","Mercury","Mars"]]],
+foodChain:[["In a food chain, plants are ___","producers",["predators","prey","consumers only"]],
+["A rabbit eats plants, so it is a ___","herbivore",["carnivore","producer","predator"]],
+["A lion that hunts zebras is a ___","predator",["producer","prey","plant"]],
+["Bees help flowers by carrying ___","pollen",["seeds only","water","leaves"]]]
+};
+const SOC={
+helpers:[["Who helps put out fires?","firefighter",["doctor","teacher","farmer"]],["Who helps you learn at school?","teacher",["police officer","baker","driver"]],
+["Who helps sick people get better?","doctor",["firefighter","mail carrier","chef"]],["Who delivers letters and packages?","mail carrier",["teacher","dentist","farmer"]],
+["Who grows food on a farm?","farmer",["doctor","police officer","librarian"]]],
+maps:[["On a map, the compass rose shows ___","directions",["colors","animals","roads only"]],
+["Which direction is opposite of north?","south",["east","west","up"]],
+["A map key tells you what ___ mean.","symbols",["words","numbers","colors only"]],
+["The sun rises in the ___","east",["west","north","south"]]],
+rules:[["Why do we have rules at school?","to keep everyone safe",["to make noise","to waste time","for no reason"]],
+["A good citizen ___","helps others",["breaks rules","litters","is unkind"]],
+["Before crossing the street, you should ___","look both ways",["run fast","close your eyes","sing"]],
+["Sharing and taking turns shows ___","kindness",["anger","fear","laziness"]]],
+goods:[["Which is a good (a thing you can buy)?","a toy",["a haircut","a bus ride","a doctor visit"]],
+["Which is a service (work someone does)?","a haircut",["an apple","a book","a shirt"]],
+["Which is a NEED?","water",["a video game","candy","a toy car"]],
+["Which is a WANT?","a new toy",["food","a home","clothes"]]],
+symbols:[["The flag of the United States has ___ stars.","50",["13","100","25"]],
+["The Statue of Liberty is in ___","New York",["Texas","Florida","Alaska"]],
+["The bald eagle is a symbol of ___","the United States",["Canada","Mexico","France"]],
+["The President lives in the ___","White House",["school","library","castle"]]],
+holidays:[["On July 4th, Americans celebrate ___","Independence Day",["Thanksgiving","New Year","Halloween"]],
+["Thanksgiving is a time to ___","give thanks",["wear costumes","watch fireworks only","plant trees"]],
+["Which holiday do people give valentines?","Valentine's Day",["July 4th","Thanksgiving","Labor Day"]],
+["Earth Day reminds us to ___","take care of Earth",["eat candy","stay up late","buy toys"]]],
+pastPresent:[["Long ago, people traveled by ___","horse and wagon",["airplane","car","train only"]],
+["Which is from the past?","a horse-drawn carriage",["a smartphone","a jet","a computer"]],
+["Today we send messages quickly using ___","phones and computers",["smoke signals","horses","boats only"]],
+["A timeline shows events in ___ order.","time",["color","size","ABC"]]],
+calendar:[["How many days are in a week?","7",["5","10","12"]],["How many months are in a year?","12",["10","7","24"]],
+["Which day comes after Friday?","Saturday",["Sunday","Thursday","Monday"]],
+["Which month comes after January?","February",["March","December","June"]]],
+continents:[["How many continents are there?","7",["5","6","10"]],["Which continent do we live on?","North America",["Africa","Asia","Europe"]],
+["The biggest ocean is the ___","Pacific Ocean",["Atlantic","Indian","Arctic"]],
+["Which continent is the largest?","Asia",["Africa","Europe","Australia"]]],
+landforms:[["A very tall landform is a ___","mountain",["valley","plain","beach"]],
+["Land with water all around it is an ___","island",["desert","forest","canyon"]],
+["A large, flat area of land is a ___","plain",["mountain","island","volcano"]],
+["A river flows into a ___","lake or ocean",["mountain top","desert","cloud"]]],
+government:[["Who is the leader of the United States?","the President",["the king","the mayor","the governor only"]],
+["Who leads a city?","the mayor",["the President","the teacher","the judge"]],
+["Laws are ___ that people must follow.","rules",["songs","games","stories"]],
+["People vote to choose ___","leaders",["weather","seasons","holidays"]]],
+economy:[["A person who makes goods is a ___","producer",["consumer","buyer","seller only"]],
+["A person who buys and uses goods is a ___","consumer",["producer","farmer only","maker"]],
+["Saving money means ___","keeping it for later",["spending it all","losing it","giving it away"]],
+["To buy something, you need ___","money",["a ticket only","a map","a friend"]]],
+communities:[["A community with tall buildings and many people is a ___","city",["farm","village","desert"]],
+["A community near a city with houses and schools is a ___","suburb",["city center","farm","island"]],
+["A rural community has lots of ___","farms and open land",["tall buildings","subways","airports"]],
+["People in a community ___","live and work together",["never meet","live alone","only sleep"]]],
+cultures:[["Culture includes people's ___","food, language and traditions",["only clothes","only houses","only jobs"]],
+["People in different countries may speak different ___","languages",["colors","numbers only","songs only"]],
+["Trying foods from other cultures helps us ___","learn about others",["waste time","get sick","forget"]],
+["A tradition is something families ___","do again and again",["do once","never do","hide"]]]
+};
+/* ---------- CURRICULUM ---------- */
+const bk=b=>()=>bankQ(b);
+function skills(list){return list.map((s,i)=>({code:String.fromCharCode(65+Math.floor(i/4))+"."+(i%4+1),name:s[0],icon:s[1],gen:s[2]}))}
+const CURR={
+1:{math:skills([
+["Count objects up to 20","🍎",GEN.count20],["Count by tens to 100","🔟",GEN.countTens],
+["Add within 10","➕",GEN.add10],["Add within 20","➕",GEN.add20],
+["Subtract within 10","➖",GEN.sub10],["Subtract within 20","➖",GEN.sub20],
+["Compare numbers to 100","⚖️",GEN.compare(100)],["Tens and ones","🧱",GEN.place2],
+["Shapes","🔺",GEN.shapes1],["Patterns","🔴",GEN.patterns],
+["Tell time to the hour","🕐",GEN.timeHour],["Coins and money","🪙",GEN.money1]]),
+ela:skills([
+["Beginning sounds","🔤",bk(B.beginSound)],["Ending sounds","🔡",bk(B.endSound)],
+["Rhyming words","🎵",bk(B.rhyme)],["Sight words","👀",bk(B.sight)],
+["Short vowel sounds","🅰️",bk(B.shortVowel)],["Plurals","🐶",bk(B.plural)],
+["Opposites","↔️",bk(B.opposites)],["Nouns","🏫",bk(B.nouns)],
+["Verbs (action words)","🏃",bk(B.verbs)],["Sentences & punctuation","❓",bk(B.punct)],
+["ABC order","🔠",bk(B.alpha)],["Reading comprehension","📖",readingQ]]),
+science:skills([
+["Living and nonliving","🌱",bk(SCI.living)],["Baby animals","🐣",bk(SCI.animalBabies)],
+["Parts of a plant","🌻",bk(SCI.plantParts)],["Weather","🌦️",bk(SCI.weather)],
+["Seasons","🍂",bk(SCI.seasons)],["Five senses","👂",bk(SCI.senses)],
+["Materials","🧱",bk(SCI.materials)],["Push, pull & magnets","🧲",bk(SCI.pushPull)],
+["Day and night","🌙",bk(SCI.dayNight)],["Healthy habits","🍎",bk(SCI.healthy)],
+["Earth: land & water","🌍",bk(SCI.earth)],["Animals & habitats","🦁",bk(SCI.habitats)]]),
+social:skills([
+["Community helpers","🚒",bk(SOC.helpers)],["Maps & directions","🧭",bk(SOC.maps)],
+["Rules & citizenship","🤝",bk(SOC.rules)],["Goods & services","🛒",bk(SOC.goods)],
+["Needs & wants","🏠",bk(SOC.goods)],["U.S. symbols","🇺🇸",bk(SOC.symbols)],
+["Holidays","🎆",bk(SOC.holidays)],["Past and present","🕰️",bk(SOC.pastPresent)],
+["Calendar skills","📅",bk(SOC.calendar)],["Communities","🏘️",bk(SOC.communities)],
+["Cultures & traditions","🌎",bk(SOC.cultures)],["Landforms","⛰️",bk(SOC.landforms)]])},
+2:{math:skills([
+["Add two-digit numbers","➕",GEN.add2digit],["Add with regrouping","➕",GEN.addRegroup],
+["Subtract two-digit numbers","➖",GEN.sub2digit],["Subtract with regrouping","➖",GEN.subRegroup],
+["Place value to 1,000","🧱",GEN.place3],["Compare numbers to 1,000","⚖️",GEN.compare(999)],
+["Skip counting","🐸",GEN.skipCount],["Even and odd","2️⃣",GEN.evenOdd],
+["Arrays & early multiplication","⭐",GEN.arrays],["Fractions","🍕",GEN.fractions],
+["Tell time: hour & half hour","🕐",GEN.timeHalf],["Count money","🪙",GEN.moneyCount]]),
+ela:skills([
+["Long vowel sounds","🅰️",bk(B.longVowel)],["Blends & digraphs (sh, ch, th)","🔤",bk(B.digraph)],
+["Prefixes & suffixes","🧩",bk(B.affix)],["Synonyms & antonyms","↔️",bk(B.synAnt)],
+["Nouns, verbs & adjectives","✏️",bk(B.adjPron)],["Pronouns","👧",bk(B.adjPron)],
+["Past tense verbs","⏮️",bk(B.pastTense)],["Compound words","🌻",bk(B.compound)],
+["Contractions","✂️",bk(B.contractions)],["Plurals","🐶",bk(B.plural)],
+["Reading comprehension","📖",readingQ],["Main idea","💡",bk(B.mainIdea)]]),
+science:skills([
+["Life cycles","🦋",bk(SCI.lifeCycle)],["Habitats","🦁",bk(SCI.habitats)],
+["Animal adaptations","🦒",bk(SCI.adapt)],["Plants grow","🌻",bk(SCI.plantParts)],
+["States of matter","🧊",bk(SCI.matter)],["Forces & simple machines","⚙️",bk(SCI.forces)],
+["Water cycle","💧",bk(SCI.waterCycle)],["Rocks & soil","🪨",bk(SCI.rocks)],
+["Solar system","🪐",bk(SCI.space)],["Weather & seasons","🌦️",bk(SCI.weather)],
+["Food chains","🦁",bk(SCI.foodChain)],["Earth & recycling","♻️",bk(SCI.earth)]]),
+social:skills([
+["Continents & oceans","🌍",bk(SOC.continents)],["Map skills","🧭",bk(SOC.maps)],
+["U.S. symbols & landmarks","🗽",bk(SOC.symbols)],["Government & leaders","🏛️",bk(SOC.government)],
+["Producers & consumers","🏭",bk(SOC.economy)],["Saving & spending","🐷",bk(SOC.economy)],
+["Communities: city, suburb, rural","🏘️",bk(SOC.communities)],["Past and present / timelines","🕰️",bk(SOC.pastPresent)],
+["Cultures & traditions","🌎",bk(SOC.cultures)],["Citizenship & laws","🤝",bk(SOC.rules)],
+["Landforms & bodies of water","⛰️",bk(SOC.landforms)],["Holidays & celebrations","🎆",bk(SOC.holidays)]])}
+};
+const SUBJ={math:{name:"Math",icon:"🔢",cls:"math"},ela:{name:"English Language Arts",icon:"📚",cls:"ela"},
+science:{name:"Science",icon:"🔬",cls:"sci"},social:{name:"Social Studies",icon:"🌎",cls:"soc"}};
+/* ---------- APP STATE / UI ---------- */
+let view={screen:"home",grade:1,subject:null,skill:null};
+let session=null;
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function key(g,sub,code){return g+"-"+sub+"-"+code}
+function prog(g,sub,code){return progress[key(g,sub,code)]||{score:0,answered:0,correct:0,stars:0}}
+function starsFor(score){return score>=90?3:score>=60?2:score>=30?1:0}
+function totals(){let stars=0,mastered=0,answered=0;for(const k in progress){const p=progress[k];stars+=starsFor(p.score||0);if((p.score||0)>=90)mastered++;answered+=p.answered||0}return{stars,mastered,answered}}
+function render(){if(view.screen==="home")renderHome();else if(view.screen==="skills")renderSkills();else renderPractice();window.scrollTo(0,0)}
+function renderHome(){const t=totals();
+ app.innerHTML=`
+ <div class="stats"><div class="stat"><b>⭐ ${t.stars}</b><span>Stars earned</span></div>
+ <div class="stat"><b>🏆 ${t.mastered}</b><span>Skills mastered</span></div>
+ <div class="stat"><b>✏️ ${t.answered}</b><span>Questions answered</span></div></div>
+ <div class="grades">${[1,2].map(g=>`<button class="gradeBtn ${view.grade===g?"on":""}" onclick="setGrade(${g})">Grade ${g}</button>`).join("")}</div>
+ <h2 class="title">Grade ${view.grade} — pick a subject</h2>
+ <div class="subjGrid">${Object.keys(SUBJ).map(s=>{const list=CURR[view.grade][s];
+   const done=list.filter(sk=>prog(view.grade,s,sk.code).score>=90).length;
+   return `<button class="subj ${SUBJ[s].cls}" onclick="openSubject('${s}')"><span class="ic">${SUBJ[s].icon}</span>${SUBJ[s].name}<small>${list.length} skills • ${done} mastered</small></button>`}).join("")}</div>
+ <p class="saved" id="saved">☁️ Progress saves automatically</p>`}
+function setGrade(g){view.grade=g;renderHome()}
+function openSubject(s){view.subject=s;view.screen="skills";render()}
+function goHome(){view.screen="home";session=null;render()}
+function renderSkills(){const s=view.subject,list=CURR[view.grade][s];
+ app.innerHTML=`<button class="back" onclick="goHome()">← Subjects</button>
+ <h2 class="title">${SUBJ[s].icon} Grade ${view.grade} ${SUBJ[s].name}</h2>
+ ${list.map((sk,i)=>{const p=prog(view.grade,s,sk.code);const st=starsFor(p.score);
+  return `<button class="skill" onclick="startSkill(${i})"><span class="ic">${sk.icon}</span>
+  <span class="nm">${sk.code} &nbsp;${esc(sk.name)}<small>${"⭐".repeat(st)}${"☆".repeat(3-st)} ${p.answered?p.answered+" answered":"Not started yet"}</small>
+  <span class="bar"><i style="width:${p.score}%"></i></span></span>
+  <span class="score">${p.score}<small>SmartScore</small></span></button>`}).join("")}
+ <p class="saved" id="saved">☁️ Progress saves automatically</p>`}
+function startSkill(i){view.skill=CURR[view.grade][view.subject][i];
+ session={q:view.skill.gen(),answered:false,streak:0,count:0,correct:0};view.screen="practice";render()}
+function renderPractice(){const sk=view.skill,p=prog(view.grade,view.subject,sk.code),q=session.q;
+ app.innerHTML=`<button class="back" onclick="view.screen='skills';render()">← ${SUBJ[view.subject].name} skills</button>
+ <div class="card">
+  <div class="pTop"><span>${sk.code} ${esc(sk.name)}</span><span class="pill">SmartScore ${p.score}</span></div>
+  <div class="bar"><i style="width:${p.score}%"></i></div>
+  <div class="pTop" style="margin-top:10px"><span>⭐ ${"⭐".repeat(starsFor(p.score))}${"☆".repeat(3-starsFor(p.score))}</span>
+  <span class="pill">🔥 Streak ${session.streak}</span><span class="pill">✓ ${session.correct}/${session.count}</span></div>
+  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
+  <div class="q">${esc(q.q)}</div>
+  ${q.visual?`<div class="visual">${esc(q.visual).replace(/\n/g,"<br>")}</div>`:""}
+  <div class="choices">${q.choices.map((c,i)=>`<button class="choice" id="ch${i}" onclick="answer(${i})">${esc(c)}</button>`).join("")}</div>
+  <div class="feedback" id="fb"></div>
+  <button class="next" id="nextBtn" onclick="nextQ()">Next question →</button>
+ </div><p class="saved" id="saved">☁️ Progress saves automatically</p>`}
+function answer(i){if(session.answered)return;session.answered=true;const q=session.q;
+ const chosen=q.choices[i],right=chosen===q.answer;
+ const k=key(view.grade,view.subject,view.skill.code);
+ const p=progress[k]||{score:0,answered:0,correct:0};p.answered++;session.count++;
+ if(right){p.correct++;session.correct++;session.streak++;
+   const gain=p.score<50?10:p.score<80?6:p.score<90?4:2;p.score=Math.min(100,p.score+gain)}
+ else{session.streak=0;p.score=Math.max(0,p.score-(p.score>=90?3:5))}
+ progress[k]=p;save();
+ q.choices.forEach((c,j)=>{const el=document.getElementById("ch"+j);el.disabled=true;
+   if(c===q.answer)el.classList.add("good");else if(j===i)el.classList.add("bad")});
+ const fb=document.getElementById("fb");
+ fb.className="feedback "+(right?"ok":"no");
+ fb.innerHTML=(right?`<div class="confetti">🎉 ⭐ 🎉</div><b>Great job! That's right!</b>`:`<b>Good try! The correct answer is ${esc(q.answer)}.</b>`)
+   +`<br>${esc(q.explain)}<br><b>SmartScore: ${p.score}</b>${p.score>=90?" 🏆 Skill mastered!":""}`;
+ document.getElementById("nextBtn").style.display="block"}
+function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractice();window.scrollTo(0,0)}
+render();loadCloud();
+</script>
+</body></html>
