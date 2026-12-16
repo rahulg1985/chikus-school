@@ -45,6 +45,41 @@ h2.title{margin:4px 0 12px;font-size:23px}
 .confetti{font-size:30px;text-align:center;letter-spacing:6px}
 .saved{text-align:center;color:#6b7280;font-size:13px;margin-top:14px}
 footer{text-align:center;color:#6b7280;font-size:12px;padding:0 16px 30px}
+.tutorBtn{width:100%;margin-top:14px;padding:20px;border:0;border-radius:20px;background:linear-gradient(140deg,#f59e0b,#ec4899);color:#fff;font-size:21px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.tutorBtn small{display:block;font-size:13px;font-weight:600;opacity:.95;margin-top:4px}
+.setup{background:#fffbeb;border:2px dashed #f59e0b;border-radius:18px;padding:16px;margin:14px 0;line-height:1.55;font-size:16px}
+.setup a{color:#0b5cad;font-weight:800}
+.keyRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.keyRow input{flex:1;min-width:200px;padding:14px;border:2px solid #e5e7eb;border-radius:14px;font-size:16px}
+.smallBtn{padding:14px 18px;border:0;border-radius:14px;background:#6d28d9;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.smallBtn.alt{background:#e5e7eb;color:#1e1b4b}
+.askBox{width:100%;min-height:84px;padding:16px;border:3px solid #e5e7eb;border-radius:18px;font-size:20px;font-family:inherit;resize:vertical}
+.modeRow{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.modeBtn{flex:1;min-width:100px;padding:16px 8px;border:3px solid #e5e7eb;background:#fff;border-radius:18px;font-size:17px;font-weight:800;cursor:pointer}
+.modeBtn.on{border-color:#6d28d9;background:#ede9fe}
+.board{background:#fffdf5;background-image:linear-gradient(#f3ecd8 1px,transparent 1px);background-size:100% 34px;border:4px solid #92400e;border-radius:18px;padding:18px 14px;min-height:240px;box-shadow:inset 0 0 24px rgba(146,64,14,.08)}
+.boardLine{font-family:"Comic Sans MS","Chalkboard SE",cursive;font-size:26px;font-weight:700;color:#1e3a8a;margin:8px 0;animation:writeIn .7s ease both;word-break:break-word}
+.boardLine.eq{font-size:34px;text-align:center;color:#065f46}
+.boardLine.hl{display:inline-block;background:#fef08a;border-radius:10px;padding:2px 12px}
+.boardObjs{font-size:38px;letter-spacing:6px;line-height:1.5;animation:writeIn .7s ease both;word-break:break-all}
+.boardObjs .grp{border:3px dashed #db2777;border-radius:16px;padding:2px 8px;margin-right:8px;display:inline-block}
+@keyframes writeIn{from{opacity:0;transform:translateY(8px) rotate(-.5deg)}to{opacity:1;transform:none}}
+.tenframe{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center;margin:12px 0;animation:writeIn .7s ease both}
+.tenframe i{width:52px;height:52px;border:3px solid #1e3a8a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-style:normal;background:#fff}
+.nline{margin:16px 4px;animation:writeIn .7s ease both}
+.nline .track{position:relative;height:6px;background:#1e3a8a;border-radius:99px;margin:26px 8px 8px}
+.nline .pt{position:absolute;top:-9px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;border:3px solid #1e3a8a}
+.nline .pt.on{background:#f59e0b;border-color:#b45309;transform:scale(1.25)}
+.nline .lb{position:absolute;top:20px;transform:translateX(-50%);font-weight:800;font-size:16px}
+.nline .jump{position:absolute;top:-34px;border-top:4px solid #db2777;border-radius:50%;height:26px}
+.sayBox{background:#eff6ff;border-radius:16px;padding:16px;font-size:20px;line-height:1.5;margin:14px 0}
+.ctrlRow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ctrlBtn{flex:1;min-width:90px;padding:16px 6px;border:0;border-radius:16px;font-size:17px;font-weight:800;cursor:pointer;background:#e5e7eb;color:#1e1b4b}
+.ctrlBtn.main{background:linear-gradient(90deg,#0b5cad,#12805c);color:#fff}
+.ctrlBtn:disabled{opacity:.45}
+.errBox{background:#fee2e2;border-radius:16px;padding:16px;font-size:17px;line-height:1.5;margin:12px 0;display:none}
+.photoPrev{max-width:100%;border-radius:16px;margin:10px 0;display:none}
+.spin{font-size:20px;font-weight:800;text-align:center;padding:22px 0}
 </style></head><body>
 <header><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></header>
 <div class="wrap" id="app"></div>
@@ -424,7 +459,7 @@ function key(g,sub,code){return g+"-"+sub+"-"+code}
 function prog(g,sub,code){return progress[key(g,sub,code)]||{score:0,answered:0,correct:0,stars:0}}
 function starsFor(score){return score>=90?3:score>=60?2:score>=30?1:0}
 function totals(){let stars=0,mastered=0,answered=0;for(const k in progress){const p=progress[k];stars+=starsFor(p.score||0);if((p.score||0)>=90)mastered++;answered+=p.answered||0}return{stars,mastered,answered}}
-function render(){if(view.screen==="home")renderHome();else if(view.screen==="skills")renderSkills();else renderPractice();window.scrollTo(0,0)}
+function render(){if(view.screen==="home")renderHome();else if(view.screen==="skills")renderSkills();else if(view.screen==="tutor")renderTutor();else renderPractice();window.scrollTo(0,0)}
 function renderHome(){const t=totals();
  app.innerHTML=`
  <div class="stats"><div class="stat"><b>⭐ ${t.stars}</b><span>Stars earned</span></div>
@@ -435,6 +470,7 @@ function renderHome(){const t=totals();
  <div class="subjGrid">${Object.keys(SUBJ).map(s=>{const list=CURR[view.grade][s];
    const done=list.filter(sk=>prog(view.grade,s,sk.code).score>=90).length;
    return `<button class="subj ${SUBJ[s].cls}" onclick="openSubject('${s}')"><span class="ic">${SUBJ[s].icon}</span>${SUBJ[s].name}<small>${list.length} skills • ${done} mastered</small></button>`}).join("")}</div>
+ <button class="tutorBtn" onclick="openTutor()">🤖 AI Tutor Whiteboard<small>Ask a question, speak, or snap homework — it draws and explains step by step</small></button>
  <p class="saved" id="saved">☁️ Progress saves automatically</p>`}
 function setGrade(g){view.grade=g;renderHome()}
 function openSubject(s){view.subject=s;view.screen="skills";render()}
@@ -480,6 +516,224 @@ function answer(i){if(session.answered)return;session.answered=true;const q=sess
    +`<br>${esc(q.explain)}<br><b>SmartScore: ${p.score}</b>${p.score>=90?" 🏆 Skill mastered!":""}`;
  document.getElementById("nextBtn").style.display="block"}
 function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractice();window.scrollTo(0,0)}
+/* ---------- AI TUTOR (Gemini, parent's own key, this device only) ---------- */
+const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
+let tutor={grade:1,steps:[],i:0,title:"",photo:null,photoMime:"",busy:false,askDone:false,answeredAsk:false,rec:null,listening:false};
+function tutorKey(){try{return localStorage.getItem("chikus-gemini-key")||""}catch(e){return ""}}
+function openTutor(){view.screen="tutor";tutor.grade=view.grade;render()}
+function renderTutor(){
+ const hasKey=!!tutorKey();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ app.innerHTML=`<button class="back" onclick="stopSpeak();goHome()">← Subjects</button>
+ <h2 class="title">🤖 AI Tutor Whiteboard</h2>
+ <div class="grades">${[1,2].map(g=>`<button class="gradeBtn ${tutor.grade===g?"on":""}" onclick="tutor.grade=${g};renderTutor()">Grade ${g}</button>`).join("")}</div>
+ ${hasKey?`<div class="setup">✅ Gemini key saved on this device only.
+   <div class="keyRow"><button class="smallBtn alt" onclick="removeTutorKey()">Remove key</button></div></div>`
+ :`<div class="setup"><b>👨‍👩‍👧 Parent setup (one time):</b><br>
+   1. Get a free Gemini API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>
+   2. Paste it here and tap Save. It is stored <b>only on this device</b> — never in the website code.
+   <div class="keyRow"><input id="keyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off">
+   <button class="smallBtn" onclick="saveTutorKey()">Save key</button></div></div>`}
+ <div class="card">
+  <div class="q">What shall we learn? 🌈</div>
+  <textarea class="askBox" id="tutorQ" placeholder="Type a question… e.g. What is 7 + 5?"></textarea>
+  <div class="modeRow">
+   <button class="modeBtn" id="micBtn" onclick="tutorSpeak()">${SR?"🎤 Speak":"🎤 Speak (not on this browser)"}</button>
+   <label class="modeBtn" style="text-align:center">📷 Homework photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="tutorPhoto(this)"></label>
+  </div>
+  <img class="photoPrev" id="photoPrev" alt="Homework photo">
+  <div class="errBox" id="tutorErr"></div>
+  <button class="next" id="tutorGo" style="display:block" onclick="askTutor()">✨ Teach me!</button>
+  <div id="tutorStage"></div>
+ </div>
+ <p class="saved">AI can make mistakes — a grown-up should check important answers.</p>`;
+ if(tutor.photo){const p=document.getElementById("photoPrev");p.src="data:"+tutor.photoMime+";base64,"+tutor.photo;p.style.display="block"}
+ if(tutor.steps.length)renderTutorStep(false);
+}
+function saveTutorKey(){const v=document.getElementById("keyInput").value.trim();
+ if(!v){tutorErr("Please paste the Gemini API key first.");return}
+ try{localStorage.setItem("chikus-gemini-key",v)}catch(e){}
+ renderTutor()}
+function removeTutorKey(){try{localStorage.removeItem("chikus-gemini-key")}catch(e){}renderTutor()}
+function tutorErr(msg){const e=document.getElementById("tutorErr");if(e){e.textContent=msg;e.style.display="block"}}
+function tutorSpeak(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){tutorErr("Speaking is not supported in this browser. Please type the question instead.");return}
+ if(tutor.listening){try{tutor.rec.stop()}catch(e){}return}
+ const rec=new SR();tutor.rec=rec;rec.lang="en-US";rec.interimResults=false;
+ rec.onresult=ev=>{const t=ev.results[0][0].transcript;document.getElementById("tutorQ").value=t};
+ rec.onend=()=>{tutor.listening=false;const b=document.getElementById("micBtn");if(b)b.textContent="🎤 Speak"};
+ rec.onerror=()=>{tutor.listening=false;tutorErr("I could not hear that. Please try again or type it.")};
+ tutor.listening=true;document.getElementById("micBtn").textContent="🔴 Listening… tap to stop";
+ try{rec.start()}catch(e){tutor.listening=false;tutorErr("Microphone could not start. Please type the question.")}
+}
+function tutorPhoto(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const img=new Image();const url=URL.createObjectURL(f);
+ img.onload=()=>{const max=1280,sc=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const data=c.toDataURL("image/jpeg",0.85);
+  tutor.photo=data.split(",")[1];tutor.photoMime="image/jpeg";
+  const p=document.getElementById("photoPrev");p.src=data;p.style.display="block";
+  URL.revokeObjectURL(url)};
+ img.onerror=()=>tutorErr("That photo could not be read. Please try another one.");
+ img.src=url;
+}
+function tutorPrompt(q){
+ return {system:"You are a patient, cheerful tutor for a Grade "+tutor.grade+" child (age 6-8) at Chiku's School. "+
+ "ONLY help with schoolwork and learning topics for young children (math, reading, science, social studies). "+
+ "If the request is not schoolwork for a young child, or is unsafe or grown-up content, gently refuse in one step and suggest a school topic instead. "+
+ "Use very simple words and short sentences. Never give just the final answer first: teach step by step, encourage the child to try. "+
+ "Return ONLY JSON matching the schema: title, and 3 to 6 steps. Each step: say (1-2 short spoken sentences), board (1-3 drawing commands), and ask only on ONE middle step (a check question with exactly 3 choices, answerIndex, and a kind hint). "+
+ "Drawing commands: {type:'text',text} a short board line; {type:'equation',text}; {type:'objects',emoji,count} counting picture objects (count 1-20); "+
+ "{type:'circles',count} counting circles; {type:'tenframe',filled} filled 0-10; {type:'numberline',min,max,highlight:[numbers],from,to} with max-min<=20; "+
+ "{type:'arrow',text} pointing note; {type:'highlight',text} highlighted key idea. Use visuals a lot for math. Keep every text under 60 characters.",
+ user:q||"Please teach me the homework problem in this photo, step by step."};
+}
+function tutorSchema(){const cmd={type:"OBJECT",properties:{
+ type:{type:"STRING"},text:{type:"STRING"},emoji:{type:"STRING"},count:{type:"INTEGER"},filled:{type:"INTEGER"},
+ min:{type:"INTEGER"},max:{type:"INTEGER"},from:{type:"INTEGER"},to:{type:"INTEGER"},
+ highlight:{type:"ARRAY",items:{type:"INTEGER"}}},required:["type"]};
+ return {type:"OBJECT",properties:{title:{type:"STRING"},steps:{type:"ARRAY",items:{type:"OBJECT",properties:{
+  say:{type:"STRING"},board:{type:"ARRAY",items:cmd},
+  ask:{type:"OBJECT",properties:{question:{type:"STRING"},choices:{type:"ARRAY",items:{type:"STRING"}},
+   answerIndex:{type:"INTEGER"},hint:{type:"STRING"}},required:["question","choices","answerIndex","hint"]}},
+  required:["say","board"]}}},required:["title","steps"]}}
+async function callGemini(key,q){
+ const p=tutorPrompt(q);
+ const parts=[{text:p.user}];
+ if(tutor.photo)parts.push({inline_data:{mime_type:tutor.photoMime,data:tutor.photo}});
+ const body={systemInstruction:{parts:[{text:p.system}]},
+  contents:[{role:"user",parts}],
+  generationConfig:{temperature:0.4,maxOutputTokens:2048,responseMimeType:"application/json",responseSchema:tutorSchema()}};
+ let lastErr=null;
+ for(const model of GEMINI_MODELS){
+  let r;
+  try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",
+   {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}
+  catch(e){throw new Error("network")}
+  if(r.ok){const j=await r.json();
+   const text=((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+   if(!text)throw new Error("empty");
+   return JSON.parse(text)}
+  lastErr=r.status;
+  if(r.status===400||r.status===401||r.status===403)throw new Error("badkey");
+  /* 404 model gone / 429 quota / 5xx -> try next model */
+ }
+ throw new Error(lastErr===429?"quota":"unavailable");
+}
+async function askTutor(){
+ const key=tutorKey();
+ if(!key){tutorErr("A grown-up needs to save the free Gemini key above first, then tap Teach me again.");window.scrollTo(0,0);return}
+ const q=document.getElementById("tutorQ").value.trim();
+ if(!q&&!tutor.photo){tutorErr("Type a question, speak it, or add a homework photo first.");return}
+ if(tutor.busy)return;tutor.busy=true;stopSpeak();
+ const stage=document.getElementById("tutorStage");
+ stage.innerHTML=`<div class="spin">🤔 Thinking… drawing your lesson…</div>`;
+ document.getElementById("tutorErr").style.display="none";
+ try{
+  const lesson=normalizeLesson(await callGemini(key,q));
+  tutor.title=lesson.title;tutor.steps=lesson.steps;tutor.i=0;tutor.askDone=false;tutor.answeredAsk=false;
+  renderTutorStep(true);
+ }catch(e){
+  stage.innerHTML="";
+  tutorErr(e.message==="badkey"?"That Gemini key did not work. A grown-up should check the key saved above (get one free at aistudio.google.com/apikey)."
+   :e.message==="quota"?"The free Gemini limit is used up for now. Please wait a bit and try again."
+   :e.message==="network"?"No internet connection. Please check Wi-Fi and try again."
+   :"The AI tutor could not answer just now. Please try again in a moment.");
+ }
+ tutor.busy=false;
+}
+function normalizeLesson(j){
+ const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&s.say).slice(0,8).map(s=>({
+  say:String(s.say).slice(0,300),
+  board:(Array.isArray(s.board)?s.board:[]).slice(0,4),
+  ask:(s.ask&&Array.isArray(s.ask.choices)&&s.ask.choices.length>=2)?{
+   question:String(s.ask.question||"Your turn!"),choices:s.ask.choices.slice(0,4).map(String),
+   answerIndex:Math.min(Math.max(0,s.ask.answerIndex|0),Math.min(3,s.ask.choices.length-1)),
+   hint:String(s.ask.hint||"Look at the board again — you can do it!")}:null}));
+ if(!steps.length)throw new Error("empty");
+ return {title:String((j&&j.title)||"Let's learn!").slice(0,80),steps};
+}
+function boardCmd(c){
+ const t=c&&c.type;
+ if(t==="equation")return `<div class="boardLine eq">${esc(c.text||"")}</div>`;
+ if(t==="highlight")return `<div class="boardLine"><span class="hl">⭐ ${esc(c.text||"")}</span></div>`;
+ if(t==="arrow")return `<div class="boardLine">➡️ ${esc(c.text||"")}</div>`;
+ if(t==="objects"){const n=Math.min(20,Math.max(0,c.count|0));
+  return `<div class="boardObjs">${esc(c.emoji||"⭐").repeat(n)}</div>`}
+ if(t==="circles"){const n=Math.min(20,Math.max(0,c.count|0));
+  return `<div class="boardObjs">${"🔵".repeat(n)}</div>`}
+ if(t==="tenframe"){const f=Math.min(10,Math.max(0,c.filled|0));
+  return `<div class="tenframe">${Array.from({length:10},(_,i)=>`<i>${i<f?"🔴":""}</i>`).join("")}</div>`}
+ if(t==="numberline"){let mn=c.min|0,mx=c.max|0;if(mx<=mn)mx=mn+10;if(mx-mn>20)mx=mn+20;
+  const hl=Array.isArray(c.highlight)?c.highlight:[];
+  const pct=v=>((v-mn)/(mx-mn)*100);
+  let pts="";for(let v=mn;v<=mx;v++)pts+=`<span class="pt ${hl.includes(v)?"on":""}" style="left:${pct(v)}%"></span><span class="lb" style="left:${pct(v)}%">${v}</span>`;
+  const jump=(typeof c.from==="number"&&typeof c.to==="number"&&c.from>=mn&&c.to<=mx&&c.to>c.from)
+   ?`<span class="jump" style="left:${pct(c.from)}%;width:${pct(c.to)-pct(c.from)}%"></span>`:"";
+  return `<div class="nline"><div class="track">${jump}${pts}</div></div>`}
+ return `<div class="boardLine">${esc((c&&c.text)||"")}</div>`;
+}
+function speak(text){
+ stopSpeak();
+ try{if(!("speechSynthesis" in window))return;
+  const u=new SpeechSynthesisUtterance(text);u.rate=0.92;u.pitch=1.1;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
+  speechSynthesis.speak(u)}catch(e){}
+}
+function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+function renderTutorStep(announce){
+ const stage=document.getElementById("tutorStage");if(!stage||!tutor.steps.length)return;
+ const s=tutor.steps[tutor.i],last=tutor.i===tutor.steps.length-1;
+ const boardHtml=tutor.steps.slice(0,tutor.i+1).map(st=>st.board.map(boardCmd).join("")).join("");
+ const askHtml=(s.ask&&!tutor.answeredAsk)?`<div class="q">🙋 ${esc(s.ask.question)}</div>
+   <div class="choices">${s.ask.choices.map((c,i)=>`<button class="choice" id="ask${i}" onclick="answerAsk(${i})">${esc(c)}</button>`).join("")}</div>
+   <div class="feedback" id="askFb"></div>`:"";
+ stage.innerHTML=`
+  <div class="pTop" style="margin-top:16px"><span>📖 ${esc(tutor.title)}</span><span class="pill">Step ${tutor.i+1} of ${tutor.steps.length}</span></div>
+  <div class="board">${boardHtml||'<div class="boardLine">✏️</div>'}</div>
+  <div class="sayBox">🗣️ ${esc(s.say)}</div>
+  ${askHtml}
+  <div class="ctrlRow">
+   <button class="ctrlBtn" onclick="tutorNav(-1)" ${tutor.i===0?"disabled":""}>← Back</button>
+   <button class="ctrlBtn" onclick="speak(tutor.steps[tutor.i].say)">🔊 Replay</button>
+   ${last?`<button class="ctrlBtn main" onclick="tutorDone()">🎉 Finish</button>`
+         :`<button class="ctrlBtn main" id="tutorNext" onclick="tutorNav(1)" ${s.ask&&!tutor.answeredAsk?"disabled":""}>Next →</button>`}
+  </div>`;
+ if(announce)speak(s.say+(s.ask&&!tutor.answeredAsk?" "+s.ask.question:""));
+}
+function answerAsk(i){
+ const s=tutor.steps[tutor.i];if(!s.ask||tutor.answeredAsk)return;
+ const fb=document.getElementById("askFb");
+ if(i===s.ask.answerIndex){
+  tutor.answeredAsk=true;
+  s.ask.choices.forEach((c,j)=>{const el=document.getElementById("ask"+j);el.disabled=true;if(j===i)el.classList.add("good")});
+  fb.className="feedback ok";fb.innerHTML=`<div class="confetti">🎉 ⭐ 🎉</div><b>Yes! Great job!</b>`;
+  speak("Yes! Great job!");
+  const n=document.getElementById("tutorNext");if(n)n.disabled=false;
+ }else{
+  const el=document.getElementById("ask"+i);el.disabled=true;el.classList.add("bad");
+  fb.className="feedback no";fb.innerHTML=`<b>Good try! Hint:</b> ${esc(s.ask.hint)}<br>Try again — you can do it! 💪`;
+  speak("Good try! Hint: "+s.ask.hint);
+ }
+}
+function tutorNav(d){
+ const n=tutor.i+d;if(n<0||n>=tutor.steps.length)return;
+ tutor.i=n;
+ if(tutor.steps[n].ask&&d<0)tutor.answeredAsk=false;
+ renderTutorStep(true);
+}
+function tutorDone(){
+ stopSpeak();
+ const stage=document.getElementById("tutorStage");
+ stage.innerHTML=`<div class="sayBox" style="text-align:center;font-size:24px">🎉⭐🎉<br><b>Great learning today!</b><br>Ask another question above whenever you are ready.</div>`;
+ tutor.steps=[];tutor.i=0;
+ speak("Great learning today!");
+}
+
 render();loadCloud();
 </script>
 </body></html>
