@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chiku's School — Grades 1 & 2</title>
 <meta name="theme-color" content="#6d28d9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#eef4fb;min-height:100vh;color:#1e1b4b}
@@ -106,6 +107,63 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 .statusPill{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:#fee2e2;color:#991b1b}
 .statusPill.ok{background:#dcfce7;color:#166534}
 .spin{font-size:20px;font-weight:800;text-align:center;padding:22px 0}.spin small{display:block;font-size:14px;color:#5b6b82;margin-top:8px;font-weight:600}
+
+/* ===== Full-screen lesson board (AhaBoard-style layout, original) ===== */
+#boardView{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#fffdf4,#fdf6df);display:flex;flex-direction:column;height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.bTop{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex-wrap:wrap}
+.bPill{border:0;background:#fff;border-radius:999px;min-width:52px;height:52px;padding:0 16px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.10);color:#1e1b4b}
+.bPill:active{transform:scale(.96)}
+.bPill.speed{background:#fdf3e3}
+.bTop .sp{flex:1}
+.bAvatarWrap{position:relative;margin-left:auto}
+.bAvatar{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3ec,#f9a8c9);border:3px solid #ec4899;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 4px 14px rgba(236,72,153,.35)}
+.bAvatar.speaking{animation:avPulse 1s ease-in-out infinite}
+.bAvatar.thinking{animation:avThink 1.4s ease-in-out infinite}
+@keyframes avPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes avThink{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.bFollow{position:absolute;right:74px;top:12px;white-space:nowrap;border:0;background:#fff;border-radius:999px;padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.bFollow.on{background:#1e1b4b;color:#fff}
+.bScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 22px 30px}
+.bBoard{max-width:760px;margin:0 auto;font-family:"Kalam","Caveat","Comic Sans MS",cursive;color:#23201c;font-size:calc(25px*var(--bz,1));line-height:1.45}
+.bTitle{font-family:"Caveat","Kalam",cursive;font-size:calc(42px*var(--bz,1));font-weight:700;margin:14px 0 8px}
+.bHead{font-family:"Caveat","Kalam",cursive;font-size:calc(34px*var(--bz,1));font-weight:700;margin:26px 0 4px}
+.bLine{margin:6px 0;animation:writeIn .55s ease both}
+.bLine .pencil{font-size:.8em}
+.bCore{font-size:calc(27px*var(--bz,1))}
+.bPath div{margin:2px 0}
+.bPath .tick{color:#16a34a;font-weight:700;opacity:0;transition:opacity .4s}
+.bPath .done .tick{opacity:1}
+.bDiagram{background:rgba(255,255,255,.75);border:2px solid #e7ddc4;border-radius:18px;padding:16px;margin:14px 0;text-align:center;animation:writeIn .6s ease both}
+.bDiagram .dEmoji{font-size:calc(74px*var(--bz,1));line-height:1.2}
+.bDiagram .dTitle{font-family:"Caveat",cursive;font-size:calc(30px*var(--bz,1));font-weight:700}
+.bParts{text-align:left;margin-top:8px}
+.bParts div{margin:4px 0}
+.bParts b{color:#9d174d}
+.bPhoto{max-width:100%;border-radius:16px;border:3px solid #e7ddc4;margin:12px 0}
+.bOpt{display:block;width:100%;text-align:left;background:transparent;border:0;cursor:pointer;font:inherit;color:inherit;padding:6px 14px;margin:4px 0;border-radius:999px;position:relative}
+.bOpt:active{transform:scale(.99)}
+.bOpt.good{background:linear-gradient(90deg,rgba(134,239,172,.85),rgba(187,247,208,.7));box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.bOpt.bad{box-shadow:inset 0 0 0 3px #dc2626;border-radius:50%/60%;color:#991b1b}
+.bOpt:disabled{opacity:1;cursor:default}
+.bOpt.idk{font-size:.85em;color:#6b7280}
+.bExplain{margin:10px 0;color:#374151;animation:writeIn .55s ease both}
+.bTake{background:#fef9c3;border:2px solid #facc15;border-radius:16px;padding:14px 18px;margin:20px 0;animation:writeIn .6s ease both}
+.bFollowUps{margin:18px 0 8px}
+.bFollowUps .fu{display:block;width:100%;text-align:left;background:#fff;border:2px solid #f59e0b;border-radius:16px;padding:14px 16px;margin:8px 0;font-family:-apple-system,sans-serif;font-size:17px;font-weight:700;cursor:pointer}
+.bBottom{background:rgba(255,255,255,.96);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+.bCaption{font-size:20px;line-height:1.4;font-weight:600;color:#9ca3af;min-height:56px;margin-bottom:10px}
+.bCaption .w.on{color:#111827}
+.bResume{display:none;margin:0 auto 10px;border:0;background:#fff;border-radius:999px;padding:12px 26px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.bResume.show{display:block}
+.bChat{display:flex;align-items:center;gap:10px;border:2px solid #e5e7eb;border-radius:999px;padding:6px 8px 6px 6px;background:#fff}
+.bMic{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:0;background:#1e293b;color:#fff;font-size:24px;cursor:pointer}
+.bMic.live{background:#dc2626}
+.bChat input{flex:1;border:0;outline:0;font-size:19px;min-width:0;background:transparent}
+.bHand{flex:0 0 auto;width:54px;height:54px;border-radius:50%;border:0;background:#fdf3e3;font-size:26px;cursor:pointer}
+.bSend{flex:0 0 auto;border:0;border-radius:999px;background:linear-gradient(90deg,#0b5cad,#12805c);color:#fff;font-weight:800;font-size:16px;padding:14px 18px;cursor:pointer}
+.bThink{text-align:center;padding:60px 10px;font-family:"Kalam",cursive;font-size:30px;color:#92400e}
+.bThink small{display:block;font-family:-apple-system,sans-serif;font-size:15px;color:#6b7280;margin-top:10px}
+@media(max-width:480px){.bFollow{display:none}.bFollow.on{display:block;right:74px}.bCaption{font-size:18px;min-height:50px}}
 </style></head><body>
 <header><div><h1>🌟 Chiku's School</h1><p>Grade 1 &amp; Grade 2 &nbsp;•&nbsp; Math &nbsp;•&nbsp; English Language Arts &nbsp;•&nbsp; Science &nbsp;•&nbsp; Social Studies</p></div><button class="gearBtn" onclick="openSettings()" aria-label="Settings" title="Settings">⚙️</button></header>
 <div class="wrap" id="app"></div>
@@ -544,11 +602,12 @@ function answer(i){if(session.answered)return;session.answered=true;const q=sess
 function nextQ(){session.q=view.skill.gen();session.answered=false;renderPractice();window.scrollTo(0,0)}
 /* ---------- AI TUTOR (Gemini, parent's own key, this device only) ---------- */
 const GEMINI_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash"]; /* fast model first; max 2 attempts so wait stays bounded */
-const TUTOR_TIMEOUT_MS=20000,TUTOR_TOTAL_MS=45000;
-let tutor={mode:"ask",grade:1,steps:[],i:0,title:"",photo:null,photoMime:"",busy:false,askDone:false,answeredAsk:false,rec:null,listening:false};
+const TUTOR_TIMEOUT_MS=35000,TUTOR_TOTAL_MS=75000; /* one bigger call bundles follow-up lessons */
+let tutor={mode:"ask",grade:1,photo:null,photoMime:"",busy:false,rec:null,listening:false,
+ lesson:null,step:0,paused:false,follow:true,zoom:1,speed:1,timers:[],waitingCheck:false,lastQ:"",gen:0};
 function tutorKey(){try{return localStorage.getItem("chikus-gemini-key")||""}catch(e){return ""}}
 function openTutor(){view.screen="tutor";tutor.grade=view.grade;render()}
-function openSettings(){stopSpeak();view.screen="settings";render()}
+function openSettings(){stopSpeak();exitBoard();view.screen="settings";render()}
 function renderSettings(){
  const hasKey=!!tutorKey();
  app.innerHTML=`<button class="back" onclick="goHome()">← Home</button>
@@ -567,9 +626,16 @@ function renderSettings(){
  <p class="saved">AI can make mistakes — a grown-up should check important answers.</p>`;
 }
 function settingsMsg(msg,ok){const e=document.getElementById("settingsMsg");if(e){e.textContent=msg;e.style.display="block";e.style.background=ok?"#dcfce7":"#fee2e2"}}
+function saveTutorKey(){const v=document.getElementById("keyInput").value.trim();
+ if(!v){settingsMsg("Please paste the Gemini API key first.");return}
+ try{localStorage.setItem("chikus-gemini-key",v)}catch(e){}
+ renderSettings();settingsMsg("✅ Key saved on this device only.",true)}
+function removeTutorKey(){try{localStorage.removeItem("chikus-gemini-key")}catch(e){}
+ renderSettings();settingsMsg("Key removed from this device.",true)}
+
+/* ---------- Tutor start screen (simple; lesson itself is full-screen board) ---------- */
 function renderTutor(){
  const hasKey=!!tutorKey();
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const chip=(m,label)=>`<button class="modeChip ${tutor.mode===m?"on":""}" onclick="setTutorMode('${m}')">${label}</button>`;
  app.innerHTML=`
  <div class="tutorTop"><button class="back" onclick="stopSpeak();goHome()">←</button>
@@ -577,24 +643,22 @@ function renderTutor(){
   <div class="gradeSeg">${[1,2].map(g=>`<button class="${tutor.grade===g?"on":""}" onclick="tutor.grade=${g};renderTutor()">Gr ${g}</button>`).join("")}</div></div>
  ${hasKey?"":`<div class="setupNote"><span>👨‍👩‍👧 Ask a parent to set up AI Tutor in Settings.</span><button class="smallBtn" onclick="openSettings()">⚙️ Settings</button></div>`}
  <div class="modeChips">${chip("ask","💬 Ask")}${chip("photo","📷 Homework")}${chip("speak","🎤 Speak")}</div>
- <div class="boardWrap"><div id="tutorStage">
-  <div class="boardEmpty"><span class="big">✏️🌈</span><b>What shall we learn today?</b>
-  Ask a question below and I'll draw it on the board, step by step.
+ <div class="boardWrap"><div class="boardEmpty"><span class="big">✏️🌈</span><b>What shall we learn today?</b>
+  Ask a question and the whole screen becomes my board. I'll write, draw and explain, step by step.
   <div class="exChips">
    <button class="exChip" onclick="exampleQ('What is 7 + 5?')">What is 7 + 5?</button>
+   <button class="exChip" onclick="exampleQ('How does our tummy digest food?')">How does our tummy digest food?</button>
    <button class="exChip" onclick="exampleQ('Why is the sky blue?')">Why is the sky blue?</button>
    <button class="exChip" onclick="exampleQ('Teach me rhyming words')">Rhyming words</button>
-  </div></div>
- </div></div>
+  </div></div></div>
  <div class="askBar">
-  <textarea class="askBox" id="tutorQ" placeholder="Type your question… e.g. What is 7 + 5?"></textarea>
+  <textarea class="askBox" id="tutorQ" placeholder="Type your question… e.g. How does our tummy digest food?"></textarea>
   <img class="photoPrev" id="photoPrev" alt="Homework photo">
   <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="tutorPhoto(this)">
   <div class="errBox" id="tutorErr"></div>
   <button class="next" id="tutorGo" style="display:block" onclick="askTutor()">✨ Teach me!</button>
  </div>`;
  if(tutor.photo){const p=document.getElementById("photoPrev");p.src="data:"+tutor.photoMime+";base64,"+tutor.photo;p.style.display="block"}
- if(tutor.steps.length)renderTutorStep(false);
 }
 function setTutorMode(m){
  tutor.mode=m;
@@ -604,24 +668,24 @@ function setTutorMode(m){
  else{const q=document.getElementById("tutorQ");if(q)q.focus()}
 }
 function exampleQ(q){const el=document.getElementById("tutorQ");if(el){el.value=q;el.focus()}}
-function saveTutorKey(){const v=document.getElementById("keyInput").value.trim();
- if(!v){settingsMsg("Please paste the Gemini API key first.");return}
- try{localStorage.setItem("chikus-gemini-key",v)}catch(e){}
- renderSettings();settingsMsg("✅ Key saved on this device only.",true)}
-function removeTutorKey(){try{localStorage.removeItem("chikus-gemini-key")}catch(e){}
- renderSettings();settingsMsg("Key removed from this device.",true)}
 function tutorErr(msg){const e=document.getElementById("tutorErr");if(e){e.textContent=msg;e.style.display="block"}}
 function setTutorModeLabel(){const chips=document.querySelectorAll(".modeChip");if(chips[2])chips[2].textContent=tutor.listening?"🔴 Listening…":"🎤 Speak"}
-function tutorSpeak(){
+function speechRec(onText,onErr){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){tutorErr("Speaking is not supported in this browser. Please type the question instead.");return}
+ if(!SR){onErr("Speaking is not supported in this browser. Please type instead.");return null}
+ const rec=new SR();rec.lang="en-US";rec.interimResults=false;
+ rec.onresult=ev=>onText(ev.results[0][0].transcript);
+ rec.onerror=()=>onErr("I could not hear that. Please try again or type it.");
+ try{rec.start()}catch(e){onErr("Microphone could not start. Please type.");return null}
+ return rec;
+}
+function tutorSpeak(){
  if(tutor.listening){try{tutor.rec.stop()}catch(e){}return}
- const rec=new SR();tutor.rec=rec;rec.lang="en-US";rec.interimResults=false;
- rec.onresult=ev=>{const t=ev.results[0][0].transcript;document.getElementById("tutorQ").value=t};
- rec.onend=()=>{tutor.listening=false;setTutorModeLabel()};
- rec.onerror=()=>{tutor.listening=false;tutorErr("I could not hear that. Please try again or type it.")};
  tutor.listening=true;setTutorModeLabel();
- try{rec.start()}catch(e){tutor.listening=false;tutorErr("Microphone could not start. Please type the question.")}
+ tutor.rec=speechRec(t=>{const el=document.getElementById("tutorQ");if(el)el.value=t},
+  m=>{tutor.listening=false;setTutorModeLabel();tutorErr(m)});
+ if(tutor.rec)tutor.rec.onend=()=>{tutor.listening=false;setTutorModeLabel()};
+ else{tutor.listening=false;setTutorModeLabel()}
 }
 function tutorPhoto(input){
  const f=input.files&&input.files[0];if(!f)return;
@@ -631,31 +695,55 @@ function tutorPhoto(input){
   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
   const data=c.toDataURL("image/jpeg",0.85);
   tutor.photo=data.split(",")[1];tutor.photoMime="image/jpeg";
-  const p=document.getElementById("photoPrev");p.src=data;p.style.display="block";
+  const p=document.getElementById("photoPrev");if(p){p.src=data;p.style.display="block"}
   URL.revokeObjectURL(url)};
  img.onerror=()=>tutorErr("That photo could not be read. Please try another one.");
  img.src=url;
 }
+
+/* ---------- Gemini call (timeout/retry preserved) ---------- */
 function tutorPrompt(q){
- return {system:"You are a patient, cheerful tutor for a Grade "+tutor.grade+" child (age 6-8) at Chiku's School. "+
+ return {system:"You are a patient, cheerful whiteboard tutor for a Grade "+tutor.grade+" child (age 6-8) at Chiku's School. "+
  "ONLY help with schoolwork and learning topics for young children (math, reading, science, social studies). "+
- "If the request is not schoolwork for a young child, or is unsafe or grown-up content, gently refuse in one step and suggest a school topic instead. "+
- "Use very simple words and short sentences. Never give just the final answer first: teach step by step, encourage the child to try. "+
- "Return ONLY JSON matching the schema: title, and 3 to 5 steps. Each step: say (1-2 short spoken sentences), board (1-3 drawing commands), and ask only on ONE middle step (a check question with exactly 3 choices, answerIndex, and a kind hint). "+
- "Drawing commands: {type:'text',text} a short board line; {type:'equation',text}; {type:'objects',emoji,count} counting picture objects (count 1-20); "+
- "{type:'circles',count} counting circles; {type:'tenframe',filled} filled 0-10; {type:'numberline',min,max,highlight:[numbers],from,to} with max-min<=20; "+
- "{type:'arrow',text} pointing note; {type:'highlight',text} highlighted key idea. Use visuals a lot for math. Keep every text under 60 characters.",
- user:q||"Please teach me the homework problem in this photo, step by step."};
+ "If the request is not schoolwork for a young child, or is unsafe or grown-up content, gently refuse in one short lesson and suggest a school topic instead. "+
+ "Use very simple words and short sentences. Teach like a teacher at a big board: write a title, show a simple labeled diagram, list Today's Path, explain one idea at a time, ask check questions with options written on the board, finish with key takeaways and follow-up questions to go deeper. "+
+ "Return ONLY JSON matching the schema: title; coreIdea (one simple sentence, the big idea); "+
+ "path: 3-4 short stops for Today's Path; "+
+ "diagram: {emoji: one big emoji for the topic, title, parts: 3-5 labeled parts {label, note} like labels on a picture, e.g. Mouth - chews food}; "+
+ "steps: 3-5 teaching steps. Each step: heading (short), say (1-2 short spoken sentences the tutor says out loud), "+
+ "lines: 2-4 short handwritten board lines (each under 55 characters, use arrows -> and simple words), "+
+ "board: 0-2 drawing commands, and check ONLY on 2 of the steps (a question with exactly 3 choices, answerIndex, explain: one kind sentence why the right answer is right). "+
+ "Drawing commands: {type:'equation',text}; {type:'objects',emoji,count 1-20}; {type:'circles',count}; {type:'tenframe',filled 0-10}; "+
+ "{type:'numberline',min,max,highlight:[numbers],from,to} max-min<=20; {type:'highlight',text}; {type:'arrow',text}. "+
+ "takeaways: 2-3 short key ideas. "+
+ "IMPORTANT - ONE CALL ONLY: also return followups: exactly 3 follow-up questions a curious child might ask next to go deeper, "+
+ "and for EACH followup include its complete mini-lesson now (lesson: title, coreIdea, path 2-3 stops, diagram, steps 2-3 with a check on 1 step, "+
+ "takeaways 2, followups 2-3 question strings only). The child will tap a follow-up and see that lesson instantly with NO new call, "+
+ "so every follow-up lesson must be complete and ready to teach. Keep every line short so the whole reply stays compact. "+
+ "If a homework photo is given, teach the problem in the photo and use its numbers/words on the board.",
+ user:q||"Please teach me the homework problem in this photo, step by step on the board."};
 }
 function tutorSchema(){const cmd={type:"OBJECT",properties:{
  type:{type:"STRING"},text:{type:"STRING"},emoji:{type:"STRING"},count:{type:"INTEGER"},filled:{type:"INTEGER"},
  min:{type:"INTEGER"},max:{type:"INTEGER"},from:{type:"INTEGER"},to:{type:"INTEGER"},
  highlight:{type:"ARRAY",items:{type:"INTEGER"}}},required:["type"]};
- return {type:"OBJECT",properties:{title:{type:"STRING"},steps:{type:"ARRAY",items:{type:"OBJECT",properties:{
-  say:{type:"STRING"},board:{type:"ARRAY",items:cmd},
-  ask:{type:"OBJECT",properties:{question:{type:"STRING"},choices:{type:"ARRAY",items:{type:"STRING"}},
-   answerIndex:{type:"INTEGER"},hint:{type:"STRING"}},required:["question","choices","answerIndex","hint"]}},
-  required:["say","board"]}}},required:["title","steps"]}}
+ const check={type:"OBJECT",properties:{question:{type:"STRING"},choices:{type:"ARRAY",items:{type:"STRING"}},
+  answerIndex:{type:"INTEGER"},explain:{type:"STRING"}},required:["question","choices","answerIndex","explain"]};
+ const lesson=followItems=>({type:"OBJECT",properties:{
+  title:{type:"STRING"},coreIdea:{type:"STRING"},
+  path:{type:"ARRAY",items:{type:"STRING"}},
+  diagram:{type:"OBJECT",properties:{emoji:{type:"STRING"},title:{type:"STRING"},
+   parts:{type:"ARRAY",items:{type:"OBJECT",properties:{label:{type:"STRING"},note:{type:"STRING"}},required:["label","note"]}}},
+   required:["emoji","title","parts"]},
+  steps:{type:"ARRAY",items:{type:"OBJECT",properties:{
+   heading:{type:"STRING"},say:{type:"STRING"},lines:{type:"ARRAY",items:{type:"STRING"}},
+   board:{type:"ARRAY",items:cmd},check},required:["heading","say","lines"]}},
+  takeaways:{type:"ARRAY",items:{type:"STRING"}},
+  followups:{type:"ARRAY",items:followItems}},
+  required:["title","coreIdea","path","diagram","steps","takeaways","followups"]});
+ /* main lesson followups carry full cached mini-lessons; nested followups are strings only */
+ return lesson({type:"OBJECT",properties:{question:{type:"STRING"},lesson:lesson({type:"STRING"})},
+  required:["question","lesson"]})}
 function parseLessonText(text){
  const clean=String(text||"").replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
  try{return JSON.parse(clean)}catch(e){}
@@ -677,7 +765,7 @@ async function callGemini(key,q,onStatus){
  if(tutor.photo)parts.push({inline_data:{mime_type:tutor.photoMime,data:tutor.photo}});
  const body={systemInstruction:{parts:[{text:p.system}]},
   contents:[{role:"user",parts}],
-  generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:"application/json",responseSchema:tutorSchema()}};
+  generationConfig:{temperature:0.4,maxOutputTokens:6000,responseMimeType:"application/json",responseSchema:tutorSchema()}};
  const started=Date.now();let lastErr=null;
  for(let i=0;i<GEMINI_MODELS.length;i++){
   const model=GEMINI_MODELS[i];
@@ -690,7 +778,7 @@ async function callGemini(key,q,onStatus){
    Math.min(TUTOR_TIMEOUT_MS,left))}
   catch(e){
    if(tutor.cancelled)throw new Error("cancelled");
-   lastErr=e.message==="timeout"?"timeout":"network";continue; /* try next model within total cap */
+   lastErr=e.message==="timeout"?"timeout":"network";continue;
   }
   if(r.ok){
    if(onStatus)onStatus("drawing");
@@ -701,67 +789,133 @@ async function callGemini(key,q,onStatus){
   }
   lastErr=r.status;
   if(r.status===400||r.status===401||r.status===403)throw new Error("badkey");
-  /* 404 model gone / 429 quota / 5xx -> next model, still inside total cap */
  }
  throw new Error(lastErr===429?"quota":lastErr==="timeout"?"timeout":lastErr==="network"?"network":"unavailable");
 }
 function cancelTutor(){tutor.cancelled=true;try{tutor.abortCtl&&tutor.abortCtl.abort()}catch(e){}}
-async function askTutor(){
- const key=tutorKey();
- if(!key){tutorErr("Ask a parent to set up AI Tutor in Settings first.");window.scrollTo(0,0);return}
- const q=document.getElementById("tutorQ").value.trim();
- if(!q&&!tutor.photo){tutorErr("Type a question, speak it, or add a homework photo first.");return}
- if(tutor.busy)return;tutor.busy=true;tutor.cancelled=false;stopSpeak();
- const stage=document.getElementById("tutorStage");
- const goBtn=document.getElementById("tutorGo");
- if(goBtn){goBtn.disabled=true;goBtn.textContent="⏳ Thinking…"}
- document.getElementById("tutorErr").style.display="none";
- const t0=Date.now();let phase="thinking";
- const showStatus=()=>{
-  const secs=Math.round((Date.now()-t0)/1000);
-  const msg=phase==="drawing"?"✏️ Drawing your lesson…"
-   :phase==="trying"?"🔄 That was slow — trying again, faster…"
-   :secs>=8?"🤔 Still thinking… almost there…":"🤔 Thinking…";
-  stage.innerHTML=`<div class="spin">${msg}<small>${secs}s — usually under 20 seconds</small>`+
-   `<button class="ctrlBtn" style="margin-top:14px" onclick="cancelTutor()">✋ Stop</button></div>`;
- };
- showStatus();
- const ticker=setInterval(showStatus,1000);
- try{
-  const lesson=normalizeLesson(await callGemini(key,q,st=>{phase=st;showStatus()}));
-  tutor.title=lesson.title;tutor.steps=lesson.steps;tutor.i=0;tutor.askDone=false;tutor.answeredAsk=false;
-  renderTutorStep(true);
- }catch(e){
-  const msg=e.message==="badkey"?"AI Tutor setup needs checking — ask a parent to open Settings."
-   :e.message==="quota"?"AI Tutor is busy right now. Please wait a minute and try again."
-   :e.message==="timeout"?"That took too long, so I stopped waiting. Tap Try again — it is usually faster the second time."
-   :e.message==="network"?"No internet connection. Please check Wi-Fi and try again."
-   :e.message==="cancelled"?"Stopped. Tap Teach me whenever you are ready."
-   :"The AI tutor could not answer just now. Please try again in a moment.";
-  stage.innerHTML=`<div class="sayBox" style="text-align:center">${esc(msg)}<br>`+
-   `<button class="ctrlBtn main" style="margin-top:14px" onclick="askTutor()">🔄 Try again</button></div>`;
- }finally{
-  clearInterval(ticker);
-  tutor.busy=false;tutor.cancelled=false;
-  if(goBtn){goBtn.disabled=false;goBtn.textContent="✨ Teach me!"}
- }
-}
-function normalizeLesson(j){
- const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&s.say).slice(0,8).map(s=>({
-  say:String(s.say).slice(0,300),
-  board:(Array.isArray(s.board)?s.board:[]).slice(0,4),
-  ask:(s.ask&&Array.isArray(s.ask.choices)&&s.ask.choices.length>=2)?{
-   question:String(s.ask.question||"Your turn!"),choices:s.ask.choices.slice(0,4).map(String),
-   answerIndex:Math.min(Math.max(0,s.ask.answerIndex|0),Math.min(3,s.ask.choices.length-1)),
-   hint:String(s.ask.hint||"Look at the board again — you can do it!")}:null}));
+function normalizeLesson(j,depth){
+ depth=depth||0;
+ const str=(v,n)=>String(v||"").slice(0,n||120);
+ const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(s=>s&&(s.say||s.heading)).slice(0,7).map(s=>({
+  heading:str(s.heading,60),say:str(s.say,300),
+  lines:(Array.isArray(s.lines)?s.lines:[]).slice(0,4).map(x=>str(x,90)),
+  board:(Array.isArray(s.board)?s.board:[]).slice(0,3),
+  check:(s.check&&Array.isArray(s.check.choices)&&s.check.choices.length>=2)?{
+   question:str(s.check.question,160),choices:s.check.choices.slice(0,3).map(x=>str(x,90)),
+   answerIndex:Math.min(Math.max(0,s.check.answerIndex|0),Math.min(2,s.check.choices.length-1)),
+   explain:str(s.check.explain,200)}:null}));
  if(!steps.length)throw new Error("empty");
- return {title:String((j&&j.title)||"Let's learn!").slice(0,80),steps};
+ const d=(j&&j.diagram)||{};
+ const followups=(Array.isArray(j&&j.followups)?j.followups:[]).slice(0,3).map(f=>{
+  if(typeof f==="string")return{question:str(f,110),lesson:null};
+  let cached=null;
+  if(depth===0&&f&&f.lesson){try{cached=normalizeLesson(f.lesson,1)}catch(e){cached=null}}
+  return{question:str(f&&f.question,110),lesson:cached};
+ }).filter(f=>f.question);
+ return {title:str(j&&j.title,80)||"Let's learn!",coreIdea:str(j&&j.coreIdea,200),
+  path:(Array.isArray(j&&j.path)?j.path:steps.map(s=>s.heading)).slice(0,5).map(x=>str(x,60)),
+  diagram:{emoji:str(d.emoji,8)||"🌈",title:str(d.title,60),
+   parts:(Array.isArray(d.parts)?d.parts:[]).slice(0,6).map(p=>({label:str(p&&p.label,40),note:str(p&&p.note,80)}))},
+  steps,
+  takeaways:(Array.isArray(j&&j.takeaways)?j.takeaways:[]).slice(0,4).map(x=>str(x,110)),
+  followups};
 }
+/* ---------- Full-screen board view ---------- */
+function boardEl(id){return document.getElementById(id)}
+function clearTimers(){tutor.timers.forEach(t=>clearTimeout(t));tutor.timers=[]}
+function later(fn,ms){const t=setTimeout(fn,ms);tutor.timers.push(t);return t}
+function enterBoard(){
+ exitBoard(true);
+ const v=document.createElement("div");v.id="boardView";
+ v.innerHTML=`
+ <div class="bTop">
+  <button class="bPill" onclick="exitBoard()" aria-label="Back">‹</button>
+  <button class="bPill" id="bZoom" onclick="cycleZoom()">100% ⌄</button>
+  <span class="sp"></span>
+  <button class="bPill speed" id="bSpeed" onclick="cycleSpeed()">1x ⌄</button>
+  <button class="bPill" id="bPause" onclick="togglePause()" aria-label="Pause">⏸</button>
+  <button class="bPill" onclick="exitBoard()" aria-label="Exit lesson">⤴</button>
+ </div>
+ <div class="bAvatarWrap"><button class="bFollow on" id="bFollow" onclick="toggleFollow()">⌖ Follow me</button>
+  <div class="bAvatar thinking" id="bAvatar">👧🏽</div></div>
+ <div class="bScroll" id="bScroll"><div class="bBoard" id="bBoard"></div></div>
+ <div class="bBottom">
+  <button class="bResume" id="bResume" onclick="togglePause()">▶ Resume</button>
+  <div class="bCaption" id="bCaption"></div>
+  <div class="bChat">
+   <button class="bMic" id="bMic" onclick="boardMic()" aria-label="Speak">🎤</button>
+   <input id="bInput" placeholder="Type a message" onkeydown="if(event.key==='Enter')boardSend()">
+   <button class="bHand" onclick="raiseHand()" aria-label="Raise hand">✋</button>
+   <button class="bSend" onclick="boardSend()">Send</button>
+  </div>
+ </div>`;
+ document.body.appendChild(v);
+ document.body.style.overflow="hidden";
+ const sc=boardEl("bScroll");
+ sc.addEventListener("scroll",()=>{ /* user scrolling up pauses follow, like the video */
+  if(tutor.follow&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-160)setFollow(false);});
+}
+function exitBoard(silent){
+ clearTimers();stopSpeak();cancelTutor();
+ const v=boardEl("boardView");if(v)v.remove();
+ document.body.style.overflow="";
+ tutor.paused=false;tutor.waitingCheck=false;tutor.busy=false;
+ if(!silent&&view.screen==="tutor")renderTutor();
+}
+function setAvatar(state){const a=boardEl("bAvatar");if(a)a.className="bAvatar "+state}
+function setFollow(on){tutor.follow=on;const b=boardEl("bFollow");if(b)b.classList.toggle("on",on);if(on)boardScroll()}
+function toggleFollow(){setFollow(!tutor.follow)}
+function boardScroll(){if(!tutor.follow)return;const sc=boardEl("bScroll");
+ if(sc)sc.scrollTo({top:sc.scrollHeight,behavior:"smooth"})}
+function cycleZoom(){const zs=[0.8,0.9,1,1.15,1.3];let i=zs.indexOf(tutor.zoom);tutor.zoom=zs[(i+1)%zs.length];
+ const b=boardEl("bBoard");if(b)b.style.setProperty("--bz",tutor.zoom);
+ const z=boardEl("bZoom");if(z)z.textContent=Math.round(tutor.zoom*100)+"% ⌄"}
+function cycleSpeed(){const ss=[0.75,1,1.25,1.5];let i=ss.indexOf(tutor.speed);tutor.speed=ss[(i+1)%ss.length];
+ const b=boardEl("bSpeed");if(b)b.textContent=tutor.speed+"x ⌄"}
+function togglePause(){
+ tutor.paused=!tutor.paused;
+ const p=boardEl("bPause"),r=boardEl("bResume");
+ if(p)p.textContent=tutor.paused?"▶":"⏸";
+ if(r)r.classList.toggle("show",tutor.paused);
+ try{if("speechSynthesis" in window){tutor.paused?speechSynthesis.pause():speechSynthesis.resume()}}catch(e){}
+ if(!tutor.paused&&tutor.resumeFn){const f=tutor.resumeFn;tutor.resumeFn=null;f()}
+}
+function raiseHand(){if(!tutor.paused)togglePause();
+ setCaption("Yes? Type your question below, or tap Resume when you are ready. ✋");
+ const i=boardEl("bInput");if(i)i.focus()}
+function setCaption(text){
+ const c=boardEl("bCaption");if(!c)return;
+ const words=String(text||"").split(/\s+/).filter(Boolean);
+ c.innerHTML=words.map(w=>`<span class="w">${esc(w)}</span>`).join(" ");
+ const spans=c.querySelectorAll(".w");let i=0;
+ const per=Math.max(160,420/tutor.speed);
+ const tick=()=>{if(i>0&&spans[i-1])spans[i-1].classList.add("on");
+  if(i<spans.length){spans[i].classList.add("on");i++;later(tick,per)}};
+ tick();
+}
+function speak(text,onDone){
+ stopSpeak();
+ const done=()=>{setAvatar("");if(onDone)onDone()};
+ try{if(!("speechSynthesis" in window)){done();return}
+  const u=new SpeechSynthesisUtterance(text);u.rate=0.92*tutor.speed;u.pitch=1.1;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
+  let fired=false;const fin=()=>{if(!fired){fired=true;done()}};
+  u.onend=fin;u.onerror=fin;
+  setAvatar("speaking");
+  try{speechSynthesis.resume()}catch(e){}
+  speechSynthesis.speak(u);
+  later(fin,Math.max(2500,text.split(/\s+/).length*650/tutor.speed)); /* voice never blocks the board */
+ }catch(e){done()}
+}
+function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+
+/* board drawing commands (math visuals) */
 function boardCmd(c){
  const t=c&&c.type;
- if(t==="equation")return `<div class="boardLine eq">${esc(c.text||"")}</div>`;
- if(t==="highlight")return `<div class="boardLine"><span class="hl">⭐ ${esc(c.text||"")}</span></div>`;
- if(t==="arrow")return `<div class="boardLine">➡️ ${esc(c.text||"")}</div>`;
+ if(t==="equation")return `<div class="bLine" style="text-align:center;font-size:1.35em;color:#065f46">${esc(c.text||"")}</div>`;
+ if(t==="highlight")return `<div class="bLine"><span class="hl" style="background:#fef08a;border-radius:10px;padding:2px 12px">⭐ ${esc(c.text||"")}</span></div>`;
+ if(t==="arrow")return `<div class="bLine">➡️ ${esc(c.text||"")}</div>`;
  if(t==="objects"){const n=Math.min(20,Math.max(0,c.count|0));
   return `<div class="boardObjs">${esc(c.emoji||"⭐").repeat(n)}</div>`}
  if(t==="circles"){const n=Math.min(20,Math.max(0,c.count|0));
@@ -775,64 +929,178 @@ function boardCmd(c){
   const jump=(typeof c.from==="number"&&typeof c.to==="number"&&c.from>=mn&&c.to<=mx&&c.to>c.from)
    ?`<span class="jump" style="left:${pct(c.from)}%;width:${pct(c.to)-pct(c.from)}%"></span>`:"";
   return `<div class="nline"><div class="track">${jump}${pts}</div></div>`}
- return `<div class="boardLine">${esc((c&&c.text)||"")}</div>`;
+ return c&&c.text?`<div class="bLine">${esc(c.text)}</div>`:"";
 }
-function speak(text){
- stopSpeak();
- try{if(!("speechSynthesis" in window))return;
-  const u=new SpeechSynthesisUtterance(text);u.rate=0.92;u.pitch=1.1;
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  if(vs.length)u.voice=vs.find(v=>/female|samantha|zira|google us english/i.test(v.name))||vs[0];
-  try{speechSynthesis.resume()}catch(e){} speechSynthesis.speak(u)}catch(e){} /* voice failure never blocks the lesson */
+function appendBoard(html){const b=boardEl("bBoard");if(!b)return null;
+ const d=document.createElement("div");d.innerHTML=html;b.appendChild(d);boardScroll();return d}
+
+/* ---------- Lesson playback ---------- */
+async function askTutor(followQ){
+ const key=tutorKey();
+ if(!key){tutorErr("Ask a parent to set up AI Tutor in Settings first.");window.scrollTo(0,0);return}
+ let q=followQ||"";
+ if(!q){const el=document.getElementById("tutorQ");q=el?el.value.trim():""}
+ if(!q&&!tutor.photo){tutorErr("Type a question, speak it, or add a homework photo first.");return}
+ startLesson(q);
 }
-function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
-function renderTutorStep(announce){
- const stage=document.getElementById("tutorStage");if(!stage||!tutor.steps.length)return;
- const s=tutor.steps[tutor.i],last=tutor.i===tutor.steps.length-1;
- const boardHtml=tutor.steps.slice(0,tutor.i+1).map(st=>st.board.map(boardCmd).join("")).join("");
- const askHtml=(s.ask&&!tutor.answeredAsk)?`<div class="q">🙋 ${esc(s.ask.question)}</div>
-   <div class="choices">${s.ask.choices.map((c,i)=>`<button class="choice" id="ask${i}" onclick="answerAsk(${i})">${esc(c)}</button>`).join("")}</div>
-   <div class="feedback" id="askFb"></div>`:"";
- stage.innerHTML=`
-  <div class="pTop" style="margin-top:16px"><span>📖 ${esc(tutor.title)}</span><span class="pill">Step ${tutor.i+1} of ${tutor.steps.length}</span></div>
-  <div class="board">${boardHtml||'<div class="boardLine">✏️</div>'}</div>
-  <div class="sayBox">🗣️ ${esc(s.say)}</div>
-  ${askHtml}
-  <div class="ctrlRow">
-   <button class="ctrlBtn" onclick="tutorNav(-1)" ${tutor.i===0?"disabled":""}>← Back</button>
-   <button class="ctrlBtn" onclick="speak(tutor.steps[tutor.i].say)">🔊 Replay</button>
-   ${last?`<button class="ctrlBtn main" onclick="tutorDone()">🎉 Finish</button>`
-         :`<button class="ctrlBtn main" id="tutorNext" onclick="tutorNav(1)" ${s.ask&&!tutor.answeredAsk?"disabled":""}>Next →</button>`}
-  </div>`;
- if(announce)speak(s.say+(s.ask&&!tutor.answeredAsk?" "+s.ask.question:""));
+async function startLesson(q){
+ if(tutor.busy)return;
+ const key=tutorKey();if(!key)return;
+ tutor.busy=true;tutor.cancelled=false;tutor.lastQ=q;tutor.gen++;
+ const gen=tutor.gen;
+ if(!boardEl("boardView"))enterBoard();
+ clearTimers();stopSpeak();tutor.paused=false;tutor.waitingCheck=false;
+ const p=boardEl("bPause");if(p)p.textContent="⏸";
+ const r=boardEl("bResume");if(r)r.classList.remove("show");
+ setFollow(true);setAvatar("thinking");
+ const board=boardEl("bBoard");board.innerHTML="";
+ if(tutor.photo)appendBoard(`<img class="bPhoto" src="data:${tutor.photoMime};base64,${tutor.photo}" alt="Homework photo">`);
+ const think=appendBoard(`<div class="bThink" id="bThink">🤔 Thinking…<small>Drawing your lesson on the board</small></div>`);
+ setCaption("Let me think and draw this on the board for you…");
+ const t0=Date.now();let phase="thinking";
+ const ticker=setInterval(()=>{const el=boardEl("bThink");if(!el){clearInterval(ticker);return}
+  const secs=Math.round((Date.now()-t0)/1000);
+  el.innerHTML=(phase==="drawing"?"✏️ Drawing your lesson…":phase==="trying"?"🔄 That was slow — trying again, faster…":"🤔 Thinking…")+
+   `<small>${secs}s — usually under 30 seconds</small><button class="ctrlBtn" style="margin-top:14px" onclick="cancelTutor()">✋ Stop</button>`},1000);
+ tutor.timers.push(ticker);
+ try{
+  const lesson=normalizeLesson(await callGemini(key,q,st=>{phase=st}));
+  if(gen!==tutor.gen)return;
+  clearInterval(ticker);
+  tutor.lesson=lesson;tutor.step=0;
+  playLesson(gen);
+ }catch(e){
+  clearInterval(ticker);
+  if(gen!==tutor.gen)return;
+  setAvatar("");
+  const msg=e.message==="badkey"?"AI Tutor setup needs checking — ask a parent to open Settings."
+   :e.message==="quota"?"AI Tutor is busy right now. Please wait a minute and try again."
+   :e.message==="timeout"?"That took too long, so I stopped waiting. Tap Try again — it is usually faster the second time."
+   :e.message==="network"?"No internet connection. Please check Wi-Fi and try again."
+   :e.message==="cancelled"?"Stopped. Ask me again whenever you are ready."
+   :"The AI tutor could not answer just now. Please try again in a moment.";
+  board.innerHTML=`<div class="bThink">${esc(msg)}<br>
+   <button class="ctrlBtn main" style="margin-top:16px" onclick="startLesson(tutor.lastQ)">🔄 Try again</button>
+   <button class="ctrlBtn" style="margin-top:16px" onclick="exitBoard()">← Back</button></div>`;
+  setCaption(msg);
+ }finally{tutor.busy=false;tutor.cancelled=false}
 }
-function answerAsk(i){
- const s=tutor.steps[tutor.i];if(!s.ask||tutor.answeredAsk)return;
- const fb=document.getElementById("askFb");
- if(i===s.ask.answerIndex){
-  tutor.answeredAsk=true;
-  s.ask.choices.forEach((c,j)=>{const el=document.getElementById("ask"+j);el.disabled=true;if(j===i)el.classList.add("good")});
-  fb.className="feedback ok";fb.innerHTML=`<div class="confetti">🎉 ⭐ 🎉</div><b>Yes! Great job!</b>`;
-  speak("Yes! Great job!");
-  const n=document.getElementById("tutorNext");if(n)n.disabled=false;
+function playLesson(gen){
+ const L=tutor.lesson,board=boardEl("bBoard");
+ board.innerHTML="";
+ if(tutor.photo)appendBoard(`<img class="bPhoto" src="data:${tutor.photoMime};base64,${tutor.photo}" alt="Homework photo">`);
+ appendBoard(`<div class="bTitle">${esc(L.title)}</div>`);
+ if(L.diagram&&(L.diagram.parts.length||L.diagram.emoji))
+  appendBoard(`<div class="bDiagram"><div class="dEmoji">${esc(L.diagram.emoji)}</div>
+   ${L.diagram.title?`<div class="dTitle">${esc(L.diagram.title)}</div>`:""}
+   <div class="bParts">${L.diagram.parts.map(p=>`<div><b>${esc(p.label)}</b> — ${esc(p.note)}</div>`).join("")}</div></div>`);
+ appendBoard(`<div class="bHead">Today's Path</div><div class="bPath" id="bPath">${
+  L.path.map((p,i)=>`<div id="path${i}">${i+1}. ${esc(p)} <span class="tick">✓</span></div>`).join("")}</div>`);
+ if(L.coreIdea)appendBoard(`<div class="bHead">The Big Idea:</div><div class="bLine bCore">${esc(L.coreIdea)}</div>`);
+ setCaption(L.coreIdea||L.title);
+ speak((L.coreIdea?L.title+". "+L.coreIdea:L.title),()=>{if(gen===tutor.gen)playStep(gen,0)});
+}
+function tickPath(upto){const L=tutor.lesson;if(!L)return;
+ const n=L.path.length;if(!n)return;
+ const done=Math.round(upto/L.steps.length*n);
+ for(let i=0;i<n;i++){const el=boardEl("path"+i);if(el)el.classList.toggle("done",i<done)}}
+function playStep(gen,i){
+ if(gen!==tutor.gen||!boardEl("boardView"))return;
+ const L=tutor.lesson;
+ if(i>=L.steps.length){finishLesson(gen);return}
+ if(tutor.paused){tutor.resumeFn=()=>playStep(gen,i);return}
+ tutor.step=i;tickPath(i);
+ const s=L.steps[i];
+ if(s.heading)appendBoard(`<div class="bHead">${esc(s.heading)}</div>`);
+ s.lines.forEach((ln,k)=>later(()=>{if(gen===tutor.gen)
+  appendBoard(`<div class="bLine">${esc(ln)}${k===s.lines.length-1?' <span class="pencil">✏️</span>':""}</div>`)},
+  k*650/tutor.speed));
+ s.board.forEach((c,k)=>later(()=>{if(gen===tutor.gen)appendBoard(boardCmd(c))},
+  (s.lines.length+k)*650/tutor.speed));
+ setCaption(s.say+(s.check?" "+s.check.question:""));
+ speak(s.say,()=>{
+  if(gen!==tutor.gen)return;
+  if(s.check){showCheck(gen,i)}
+  else later(()=>playStep(gen,i+1),700/tutor.speed);
+ });
+}
+function showCheck(gen,i){
+ const s=tutor.lesson.steps[i],ck=s.check;
+ tutor.waitingCheck=true;
+ appendBoard(`<div class="bHead">Quick Check</div><div class="bLine"><b>${esc(ck.question)}</b></div>
+  <div id="check${i}">${ck.choices.map((c,j)=>
+   `<button class="bOpt" id="opt${i}_${j}" onclick="answerCheck(${i},${j})">${"ABC"[j]}) ${esc(c)}</button>`).join("")}
+  <button class="bOpt idk" id="opt${i}_idk" onclick="answerCheck(${i},-1)">🤷 I don't know</button></div>
+  <div id="checkFb${i}"></div>`);
+ setCaption("Take a look at the choices on the board: "+ck.question);
+ speak(ck.question);
+}
+function answerCheck(i,j){
+ const ck=tutor.lesson.steps[i].check;if(!ck||!tutor.waitingCheck)return;
+ const gen=tutor.gen;
+ const fb=boardEl("checkFb"+i);
+ if(j===ck.answerIndex){
+  tutor.waitingCheck=false;
+  ck.choices.forEach((c,k)=>{const el=boardEl("opt"+i+"_"+k);if(el){el.disabled=true;if(k===j)el.classList.add("good")}});
+  const idk=boardEl("opt"+i+"_idk");if(idk)idk.disabled=true;
+  if(fb)fb.innerHTML=`<div class="bExplain">✅ <b>Yes! Great job!</b> ${esc(ck.explain)}</div>`;
+  setCaption("Yes! Great job! "+ck.explain);
+  boardScroll();
+  speak("Yes! Great job! "+ck.explain,()=>later(()=>playStep(gen,i+1),600/tutor.speed));
  }else{
-  const el=document.getElementById("ask"+i);el.disabled=true;el.classList.add("bad");
-  fb.className="feedback no";fb.innerHTML=`<b>Good try! Hint:</b> ${esc(s.ask.hint)}<br>Try again — you can do it! 💪`;
-  speak("Good try! Hint: "+s.ask.hint);
+  if(j>=0){const el=boardEl("opt"+i+"_"+j);if(el){el.disabled=true;el.classList.add("bad")}}
+  const right=boardEl("opt"+i+"_"+ck.answerIndex);if(right)right.classList.add("good");
+  tutor.waitingCheck=false;
+  ck.choices.forEach((c,k)=>{const el=boardEl("opt"+i+"_"+k);if(el)el.disabled=true});
+  const idk=boardEl("opt"+i+"_idk");if(idk)idk.disabled=true;
+  const lead=j<0?"No problem — let's learn it together!":"Good try — that one is a trap!";
+  if(fb)fb.innerHTML=`<div class="bExplain">${j<0?"💡":"❌"} <b>${lead}</b> ${esc(ck.explain)}</div>`;
+  setCaption(lead+" "+ck.explain);
+  boardScroll();
+  speak(lead+" "+ck.explain,()=>later(()=>playStep(gen,i+1),600/tutor.speed));
  }
 }
-function tutorNav(d){
- const n=tutor.i+d;if(n<0||n>=tutor.steps.length)return;
- tutor.i=n;
- if(tutor.steps[n].ask&&d<0)tutor.answeredAsk=false;
- renderTutorStep(true);
+function finishLesson(gen){
+ const L=tutor.lesson;tickPath(L.steps.length);
+ if(L.takeaways.length)
+  appendBoard(`<div class="bTake"><div class="bHead" style="margin-top:0">Key Takeaways</div>${
+   L.takeaways.map(t=>`<div class="bLine">• ${esc(t)}</div>`).join("")}</div>`);
+ if(L.followups.length)
+  appendBoard(`<div class="bFollowUps"><div class="bHead">Want to go deeper?</div>${
+   L.followups.map((f,i)=>`<button class="fu" onclick="followUp(${i})">🔍 ${esc(f.question)}</button>`).join("")}</div>`);
+ setCaption("Great learning today! Tap a question to go deeper, or type your own below. 🎉");
+ speak("Great learning today! Tap a question to go deeper, or type your own.");
 }
-function tutorDone(){
- stopSpeak();
- const stage=document.getElementById("tutorStage");
- stage.innerHTML=`<div class="sayBox" style="text-align:center;font-size:24px">🎉⭐🎉<br><b>Great learning today!</b><br>Ask another question above whenever you are ready.</div>`;
- tutor.steps=[];tutor.i=0;
- speak("Great learning today!");
+function followUp(i){
+ const f=tutor.lesson&&tutor.lesson.followups[i];if(!f)return;
+ tutor.photo=null;
+ if(f.lesson){ /* cached in the single call - render instantly, NO new API call */
+  clearTimers();stopSpeak();tutor.paused=false;tutor.waitingCheck=false;tutor.gen++;
+  const gen=tutor.gen;
+  const p=boardEl("bPause");if(p)p.textContent="⏸";
+  const r=boardEl("bResume");if(r)r.classList.remove("show");
+  setFollow(true);
+  tutor.lesson=f.lesson;tutor.step=0;tutor.lastQ=f.question;
+  playLesson(gen);
+  return;
+ }
+ /* fallback only if cached lesson was missing/malformed */
+ startLesson("Follow-up about "+(tutor.lesson?tutor.lesson.title:"")+" : "+f.question);
+}
+function boardSend(){
+ const inp=boardEl("bInput");if(!inp)return;
+ const q=inp.value.trim();if(!q)return;
+ inp.value="";tutor.photo=null;
+ if(tutor.paused)togglePause();
+ appendBoard(`<div class="bLine" style="text-align:right;color:#9d174d">🙋 ${esc(q)}</div>`);
+ startLesson((tutor.lesson?"About "+tutor.lesson.title+", the student asks: ":"")+q);
+}
+function boardMic(){
+ const mic=boardEl("bMic");
+ if(mic)mic.classList.add("live");
+ speechRec(t=>{if(mic)mic.classList.remove("live");
+   const inp=boardEl("bInput");if(inp){inp.value=t;boardSend()}},
+  m=>{if(mic)mic.classList.remove("live");setCaption(m)});
 }
 
 render();loadCloud();
