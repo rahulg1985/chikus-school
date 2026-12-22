@@ -38,10 +38,14 @@ h2.title{margin:4px 0 12px;font-size:23px}
 .visual{font-size:42px;line-height:1.5;letter-spacing:4px;text-align:center;margin:12px 0;word-break:break-all}
 .passage{background:#eff6ff;border-radius:14px;padding:14px;font-size:18px;line-height:1.55;margin:10px 0}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.choice{padding:20px 10px;font-size:22px;font-weight:800;border:3px solid #e5e7eb;background:#f9fafb;border-radius:18px;cursor:pointer;min-height:72px}
+.choice{position:relative;padding:20px 10px;font-size:22px;font-weight:800;border:3px solid #e5e7eb;background:#f9fafb;border-radius:18px;cursor:pointer;min-height:72px}
 .choice:active{transform:scale(.98)}
-.choice.good{background:#dcfce7;border-color:#22c55e}.choice.bad{background:#fee2e2;border-color:#ef4444}
-.choice:disabled{opacity:.95}
+.choice.good{background:#bbf7d0;border-color:#16a34a;border-width:5px;box-shadow:0 0 0 4px rgba(34,197,94,.35),0 8px 20px rgba(22,163,74,.35);transform:scale(1.03)}
+.choice.bad{background:#fecaca;border-color:#dc2626;border-width:5px;box-shadow:0 0 0 4px rgba(239,68,68,.35);animation:choiceShake .45s ease}
+.choice:disabled{opacity:1;color:inherit}
+.choice .mark{position:absolute;top:-22px;right:-10px;font-size:48px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:markPop .35s cubic-bezier(.2,1.6,.4,1);z-index:2}
+@keyframes markPop{0%{transform:scale(.2) rotate(-25deg);opacity:0}70%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes choiceShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .feedback{margin-top:16px;border-radius:16px;padding:16px;font-size:18px;line-height:1.45;display:none}
 .feedback.ok{display:block;background:#dcfce7}.feedback.no{display:block;background:#fee2e2}
 .next{width:100%;margin-top:14px;padding:18px;border:0;border-radius:18px;background:linear-gradient(90deg,#0b5cad,#12805c);color:#fff;font-size:20px;font-weight:800;cursor:pointer;display:none}
@@ -12469,7 +12473,8 @@ function answer(i){if(session.answered)return;session.answered=true;const q=sess
  else{session.streak=0}
  progress[k]=p;save();
  q.choices.forEach((c,j)=>{const el=document.getElementById("ch"+j);el.disabled=true;
-   if(c===q.answer)el.classList.add("good");else if(j===i)el.classList.add("bad")});
+   if(c===q.answer){el.classList.add("good");el.insertAdjacentHTML("beforeend",'<span class="mark" aria-label="correct">✅</span>')}
+   else if(j===i){el.classList.add("bad");el.insertAdjacentHTML("beforeend",'<span class="mark" aria-label="wrong">❌</span>')}});
  const fb=document.getElementById("fb");
  fb.className="feedback "+(right?"ok":"no");
  fb.innerHTML=(right?`<div class="confetti">🎉 ⭐ 🎉</div><b>Great job! That's right!</b>`:`<b>Good try! The correct answer is ${esc(q.answer)}.</b>`)
